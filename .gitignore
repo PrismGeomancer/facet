@@ -1,0 +1,6 @@
+.env
+node_modules/
+keeper/state/
+ledger.json
+*.tmp-*
+.DS_Store

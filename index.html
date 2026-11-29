@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facet — Every coin, cut in three</title>
+<meta name="description" content="Facet is a launchpad on Raydium LaunchLab. Every trade pays a 1% fee, cut three ways: holders get paid, dips get bought, supply gets burned." />
+<meta property="og:title" content="Facet — Every coin, cut in three" />
+<meta property="og:description" content="Facet is a launchpad on Raydium LaunchLab. Every trade pays a 1% fee, cut three ways: holders get paid, dips get bought, supply gets burned." />
+<meta name="theme-color" content="#09090b" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3ClinearGradient id='m' gradientUnits='userSpaceOnUse' x1='120' y1='14' x2='120' y2='226'%3E%3Cstop offset='0' stop-color='%23fbfbfb'/%3E%3Cstop offset='.18' stop-color='%23e4e4e4'/%3E%3Cstop offset='.55' stop-color='%23cccbcb'/%3E%3Cstop offset='1' stop-color='%239e9d9d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23m)' fill-rule='evenodd' d='M79.8 66.5 L133.5 120 L80.1 174 L26.5 120 Z M79.8 94.1 L105.6 120 L80 145.8 L54.1 120 Z M159.9 66.5 L213.5 120 L159.9 174 L106.4 120 Z M159.9 94.1 L185.4 120 L159.9 145.8 L134.1 120 Z M119.6 27.1 L136.3 43.5 L119.9 59.5 L103.2 43.7 Z M119.5 180.3 L136.9 196.4 L119.5 212.6 L102.9 196.4 Z'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-deep: #000;
+    --ink: #f4f4f5;
+    --ink-2: #d4d4d8;
+    --soft: #a1a1aa;
+    --muted: #71717a;
+    --faint: #3f3f46;
+    --line: rgba(255,255,255,0.06);
+    --line-2: rgba(255,255,255,0.1);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --metal: linear-gradient(180deg, #fbfbfb 0%, #e4e4e4 18%, #cccbcb 55%, #9e9d9d 100%);
+    --surface: radial-gradient(130% 130% at 50% 0%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 60%, rgba(0,0,0,0.4) 100%);
+    --surface-shadow:
+      inset 0 1px 0 0 rgba(255,255,255,0.12),
+      inset 0 0 0 1px rgba(255,255,255,0.04),
+      0 30px 60px -12px rgba(0,0,0,0.95);
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    --rock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='5' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%238f8f8f' surfaceScale='5'%3E%3CfeDistantLight azimuth='235' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  /* Diagonal stripe pattern (from the Uiverse snippet), darkened + dimmed */
+  body::before {
+    content: ""; position: fixed; z-index: -1; pointer-events: none;
+    width: 200%; height: 200%; left: -30%; top: -20%;
+    background: repeating-linear-gradient(
+      135deg,
+      #0e0f10 0px,
+      #0e0f10 60px,
+      rgba(14, 15, 16, 0.6) 70px,
+      #18191b 130px
+    );
+    opacity: 0.7;
+    animation: patternDrift 18s linear infinite alternate;
+    will-change: transform;
+  }
+  /* Vignette on top keeps the original centre glow and pulls the edges to black */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 50% 30%, rgba(24, 24, 27, 0.35) 0%, rgba(9, 9, 11, 0.72) 38%, rgba(0, 0, 0, 0.96) 100%);
+  }
+  @keyframes patternDrift {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-20%) scale(1.02) rotate(1deg); }
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  ::selection { background: rgba(255,255,255,0.18); }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  section { position: relative; padding: 120px 0; }
+
+  /* ---------- Shared surfaces ---------- */
+  .surface {
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    border-radius: 32px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 999px;
+    background: rgba(18,18,21,0.85);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255,255,255,0.08),
+      0 0 0 1px rgba(255,255,255,0.05),
+      0 16px 32px -8px rgba(0,0,0,0.7);
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow::before {
+    content: ""; width: 18px; height: 1.5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.85));
+  }
+  .h2 {
+    font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600;
+    margin: 18px 0 18px;
+  }
+  .metal-text {
+    background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { color: var(--soft); font-size: 17px; max-width: 560px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; gap: 10px;
+    height: 46px; padding: 0 22px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s ease, background 0.25s ease, color 0.25s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-metal {
+    background: var(--metal); color: #0b0b0c;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.15), 0 12px 28px -8px rgba(255,255,255,0.18), 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .btn-metal:hover { transform: translateY(-2px) scale(1.015); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.15), 0 18px 36px -10px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.6); }
+  .btn-ghost {
+    color: var(--ink-2); background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .btn-ghost:hover { color: #fff; background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+  .btn .arrow { transition: transform 0.35s var(--ease); }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 50;
+    width: calc(100% - 32px); max-width: 920px;
+    display: flex; justify-content: space-between; padding: 8px 8px 8px 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: -0.015em; font-size: 17px; }
+  .brand svg { width: 26px; height: 26px; overflow: visible; }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-end { display: flex; align-items: center; gap: 6px; }
+  .nav-links a, .nav-x {
+    font-size: 13.5px; color: var(--muted); padding: 9px 18px; border-radius: 999px;
+    transition: color 0.25s ease, background 0.25s ease;
+  }
+  .nav-links a:hover, .nav-x:hover { color: var(--ink-2); background: rgba(255,255,255,0.04); }
+  .nav .btn { height: 42px; padding: 0 20px; font-size: 14px; }
+  .nav .btn, .nav-links a { white-space: nowrap; }
+  @media (max-width: 960px) { .nav-links { display: none; } }
+  @media (max-width: 760px) { .nav-x { padding: 9px 10px; } .nav .btn .arrow { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 130px 0 80px; overflow: hidden; }
+  .hero .wrap { max-width: 1400px; padding: 0 clamp(24px, 8vw, 120px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(600px, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: center; }
+  @media (max-width: 1180px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 24px; text-align: center; }
+    .hero-copy { display: flex; flex-direction: column; align-items: center; }
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px;
+    font-size: 13px; color: var(--ink-2);
+    background: rgba(255,255,255,0.03); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.08);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .badge:hover { background: rgba(255,255,255,0.06); }
+  .badge b { font-weight: 600; color: #0b0b0c; background: var(--metal); padding: 3px 9px; border-radius: 999px; font-size: 11px; letter-spacing: 0.02em; }
+  .badge .chev { color: var(--muted); margin-left: 2px; transition: transform 0.4s var(--ease); }
+  .badge:hover .chev { transform: translateX(3px); }
+  .hero h1 {
+    font-size: clamp(48px, 5.4vw, 92px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600;
+    margin: 30px 0 26px;
+  }
+  .hero h1 .metal-text { display: inline-block; padding-bottom: 0.08em; }
+  .hero .lede { font-size: clamp(16px, 1.3vw, 19px); max-width: 560px; line-height: 1.6; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero .cta-row { margin-top: 40px; }
+  @media (max-width: 1180px) { .hero .cta-row { justify-content: center; } }
+  .btn-lg { height: 58px; padding: 0 32px; font-size: 16px; }
+  .btn-lg.btn-ghost { background: rgba(255,255,255,0.025); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.09); color: #fff; }
+  .btn .play { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+
+  /* feature chips — double as the morph controls */
+  .chips { display: flex; margin-top: 56px; }
+  @media (max-width: 1180px) { .chips { justify-content: center; flex-wrap: wrap; row-gap: 18px; } }
+  .chip {
+    position: relative; display: flex; align-items: center; gap: 16px; text-align: left;
+    padding: 4px 26px 14px 0; color: var(--soft);
+  }
+  .chip + .chip { padding-left: 26px; }
+  .chip + .chip::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 18px; width: 1px; background: var(--line-2); }
+  .chip-ico {
+    width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: rgba(255,255,255,0.02);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: background 0.35s ease, box-shadow 0.35s ease, color 0.35s ease, transform 0.5s var(--ease);
+  }
+  .chip-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .chip b { display: block; font-size: 15.5px; font-weight: 500; color: var(--ink-2); letter-spacing: -0.01em; transition: color 0.3s; }
+  .chip small { white-space: nowrap; display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .chip:hover .chip-ico { transform: translateY(-2px); }
+  @media (max-width: 640px) {
+    .chips { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 44px; width: 100%; max-width: 320px; }
+    .chip, .chip + .chip { padding: 6px 0 12px; }
+    .chip + .chip::before { display: none; }
+    .chip .bar, .chip + .chip .bar { left: 62px; right: 0; }
+  }
+  .chip.active { color: #fff; }
+  .chip.active b { color: #fff; }
+  .chip.active .chip-ico {
+    background: rgba(255,255,255,0.07);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 1px 0 rgba(255,255,255,0.2), 0 10px 24px -10px rgba(255,255,255,0.18);
+  }
+  .chip .bar { left: 0; right: 26px; }
+  .chip + .chip .bar { left: 26px; }
+  .chip.active .bar { opacity: 1; }
+
+  /* ---------- Hero 3D scene ---------- */
+  .hero-scene { --s: 1; position: relative; height: calc(640px * var(--s)); display: flex; justify-content: center; align-items: center; }
+  @media (max-width: 1320px) { .hero-scene { --s: 0.86; } }
+  @media (max-width: 1180px) { .hero-scene { --s: 0.8; margin-top: 24px; } }
+  @media (max-width: 640px)  { .hero-scene { --s: 0.56; } }
+  .hero-grid > * { min-width: 0; }
+  .scene3d {
+    position: absolute; left: 50%; top: 50%; width: 640px; height: 640px; margin: -320px 0 0 -320px;
+    transform: scale(var(--s));
+    perspective: 2200px; perspective-origin: 50% 38%;
+  }
+  .world {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transform: rotateX(var(--rx, -19deg)) rotateY(var(--ry, -34deg));
+  }
+  .world > * { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+
+  /* floor grid */
+  .floor {
+    width: 1100px; height: 1100px;
+    transform: translate(-50%, -50%) translate3d(0, 150px, 0) rotateX(90deg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 64px 64px; background-position: center;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.5) 28%, transparent 56%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.5) 28%, transparent 56%);
+  }
+  .floor-glow {
+    width: 700px; height: 700px;
+    transform: translate(-50%, -50%) translate3d(0, 151px, 0) rotateX(90deg);
+    background: radial-gradient(circle, rgba(255,255,255,0.07), transparent 55%);
+  }
+
+  /* pedestal (stone block) */
+  .ped { width: 320px; height: 112px; transform: translate(-50%, -50%) translate3d(0, 94px, 0); }
+  .ped .f {
+    position: absolute; left: 50%; top: 50%; background-color: #141414;
+    background-image: var(--rock); background-size: 320px 320px;
+  }
+  .ped .f::after { content: ""; position: absolute; inset: 0; background: var(--shade); }
+  .ped .front {
+    width: 320px; height: 112px; transform: translate(-50%, -50%) translateZ(140px);
+    --shade: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0.92));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset -1px 0 0 rgba(255,255,255,0.12);
+    clip-path: polygon(0 3%, 9% 0, 22% 4%, 37% 1%, 55% 3%, 71% 0, 86% 4%, 100% 2%, 100% 100%, 0 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .ped .side {
+    width: 280px; height: 112px; transform: translate(-50%, -50%) rotateY(90deg) translateZ(160px);
+    --shade: linear-gradient(180deg, rgba(0,0,0,0.68), rgba(0,0,0,0.96));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    clip-path: polygon(0 2%, 14% 5%, 30% 0, 48% 4%, 63% 1%, 80% 5%, 100% 1%, 100% 100%, 0 100%);
+  }
+  .ped .top {
+    width: 320px; height: 280px; transform: translate(-50%, -50%) rotateX(90deg) translateZ(56px);
+    --shade: radial-gradient(circle at 45% 45%, rgba(0,0,0,0.22), rgba(0,0,0,0.62) 80%);
+  }
+  .ped-shadow {
+    width: 520px; height: 440px;
+    transform: translate(-50%, -50%) translate3d(20px, 150px, 0) rotateX(90deg);
+    background: radial-gradient(closest-side, rgba(0,0,0,0.9), transparent);
+  }
+
+  /* extruded metal icon */
+  .icon3d { width: 270px; height: 270px; transform: translate(-50%, -50%) translate3d(0, -97px, -30px); cursor: pointer; }
+  .icon3d .m3d { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .icon3d .m3d svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .icon-flare {
+    width: 220px; height: 220px; pointer-events: none;
+    transform: translate(-50%, -50%) translate3d(112px, -214px, -26px);
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.12) 18%, transparent 50%);
+    animation: flare 6s ease-in-out infinite alternate;
+  }
+  @keyframes flare { from { opacity: 0.55; } to { opacity: 1; } }
+
+  /* glass panels */
+  .panel {
+    border-radius: 8px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.012) 60%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.14), 0 30px 60px -20px rgba(0,0,0,0.9);
+  }
+  .panel .plus { position: absolute; font-size: 12px; line-height: 1; color: rgba(255,255,255,0.4); font-family: var(--mono); }
+  .panel .plus.tl { top: 8px; left: 9px; } .panel .plus.tr { top: 8px; right: 9px; }
+  .panel .plus.bl { bottom: 8px; left: 9px; } .panel .plus.br { bottom: 8px; right: 9px; }
+  .p-back { width: 300px; height: 440px; transform: translate(-50%, -50%) translate3d(-30px, -70px, -230px); opacity: 0.7; }
+  .p-back::before, .p-back::after { content: ""; position: absolute; background: rgba(255,255,255,0.06); }
+  .p-back::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .p-back::after { top: 34%; left: 0; right: 0; height: 1px; }
+  .p-tile { width: 128px; height: 150px; transform: translate(-50%, -50%) translate3d(-240px, -150px, -70px); display: grid; place-items: center; }
+  .p-tile .tile {
+    width: 78px; height: 78px; border-radius: 16px; display: grid; place-items: center;
+    background: rgba(0,0,0,0.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .p-tile .tile svg { width: 46px; height: 46px; overflow: visible; opacity: 0.7; }
+  .p-map { width: 230px; height: 260px; transform: translate(-50%, -50%) translate3d(-255px, 75px, 50px); padding: 30px 18px; display: flex; align-items: center; }
+  .p-map svg { width: 100%; height: auto; }
+  .p-list {
+    width: 180px; height: 270px; transform: translate(-50%, -50%) translate3d(285px, -20px, -40px);
+    display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 0 22px;
+  }
+  .p-list span {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.18em; color: rgba(255,255,255,0.6);
+  }
+  .p-list span::before { content: ""; width: 14px; height: 1px; background: rgba(255,255,255,0.35); }
+  .p-list span::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.18); }
+  .p-list span.on { color: #fff; }
+
+  /* light rays + sparkles */
+  .ray { width: 1px; height: 520px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.14), transparent); }
+  .spark {
+    width: 3px; height: 3px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 6px 2px rgba(255,255,255,0.55);
+    animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--t, 0s);
+  }
+  @keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+  .stage {
+    position: relative; width: min(380px, 80vw); aspect-ratio: 1; border-radius: 22%;
+    background: var(--surface); box-shadow: var(--surface-shadow);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+  }
+  .stage::after {
+    content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 55%);
+  }
+  .stage:hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.08), 0 36px 70px -12px rgba(0,0,0,1);
+  }
+  .stage:active { transform: scale(0.97); }
+  .stage svg { width: 65%; height: 65%; overflow: visible; will-change: transform, filter; }
+
+  /* dock tabs (from source DNA) */
+  .tab {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 999px;
+    color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+    transition: color 0.25s ease, background 0.25s ease; overflow: hidden;
+  }
+  .tab:hover { color: var(--ink-2); }
+  .tab.active { color: #fff; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.1); }
+  .tab svg { width: 14px; height: 14px; fill: currentColor; opacity: 0.85; }
+  .bar {
+    position: absolute; bottom: 0; left: 16px; right: 16px; height: 1.5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.85), rgba(255,255,255,0.2));
+    transform-origin: left center; transform: scaleX(0); opacity: 0; transition: opacity 0.2s ease;
+  }
+  .tab.active .bar { opacity: 1; }
+
+  /* ---------- Marquee strip ---------- */
+  .strip { padding: 0 0 40px; }
+  .strip-inner {
+    display: flex; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .strip-track { display: flex; gap: 56px; padding: 22px 28px; white-space: nowrap; animation: marquee 38s linear infinite; }
+  .strip-track span { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; letter-spacing: 0.02em; }
+  .strip-track svg { width: 14px; height: 14px; fill: var(--faint); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ---------- Features ---------- */
+  .section-head { max-width: 680px; margin-bottom: 64px; }
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 920px) { .bento { grid-template-columns: 1fr; } }
+  .card {
+    position: relative; padding: 32px; border-radius: 32px; overflow: hidden;
+    background: var(--surface); box-shadow: var(--surface-shadow);
+    transition: transform 0.5s var(--ease), box-shadow 0.4s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.08), 0 36px 70px -12px rgba(0,0,0,1);
+  }
+  .card .icon {
+    width: 76px; height: 76px; overflow: visible; margin-bottom: 36px;
+    transition: transform 0.6s var(--ease);
+  }
+  .card:hover .icon { transform: translateY(-3px) rotate(-4deg) scale(1.06); }
+  .card h3 { font-size: 21px; letter-spacing: -0.02em; font-weight: 600; margin-bottom: 10px; }
+  .card p { color: var(--soft); font-size: 15px; }
+  .card ul { list-style: none; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 10px; }
+  .card li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+  .card li::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: var(--metal); border-radius: 1px; flex: none; }
+  .card .num { position: absolute; top: 32px; right: 32px; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+  .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; }
+  @media (max-width: 920px) { .wide { grid-template-columns: 1fr; } }
+  .code {
+    font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--soft);
+    background: rgba(0,0,0,0.45); border-radius: 20px; padding: 22px 24px; overflow-x: auto;
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .code .k { color: #fafafa; } .code .s { color: #b4b4b8; } .code .c { color: #52525b; } .code .n { color: #e4e4e7; }
+  .code-top { display: flex; gap: 6px; margin-bottom: 16px; }
+  .code-top i { width: 9px; height: 9px; border-radius: 50%; background: #27272a; }
+
+  /* ---------- Motion lab ---------- */
+  .lab { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 920px) { .lab { grid-template-columns: 1fr; } }
+  .lab-stage-wrap { padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+  .lab-stage-wrap .stage { width: min(260px, 70vw); }
+  .lab-controls { padding: 36px; display: flex; flex-direction: column; gap: 28px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-bottom: 12px; }
+  .ctrl label output { font-family: var(--mono); color: var(--ink); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); outline: none; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--metal); cursor: grab;
+    box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(0,0,0,0.8); transition: transform 0.3s var(--ease);
+  }
+  input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); cursor: grabbing; }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: none; border-radius: 50%; background: #e4e4e4; box-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+  .curve { background: rgba(0,0,0,0.45); border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+  .curve svg { width: 100%; height: 130px; display: block; overflow: visible; }
+  .curve-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .presets button {
+    font-size: 12px; padding: 7px 14px; border-radius: 999px; color: var(--soft);
+    background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px var(--line);
+    transition: color 0.2s, background 0.2s;
+  }
+  .presets button:hover, .presets button.on { color: #fff; background: rgba(255,255,255,0.1); }
+
+  /* phones: the shape dock must fit, or its width stretches the lab grid past the screen;
+     and the stage's glow (inset -40%) is clipped to its card so it can't widen the page */
+  .lab > * { min-width: 0; }
+  @media (max-width: 920px) { .lab-stage-wrap { overflow: clip; } }
+  @media (max-width: 520px) {
+    .lab-stage-wrap { padding: 28px 16px; }
+    #labDock .tab { padding: 8px 10px; }
+    .lab-controls { padding: 28px 22px; }
+  }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { padding: 44px 28px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: none; }
+  @media (max-width: 760px) { .stat:nth-child(2) { border-right: none; } .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+  .stat b { display: block; font-size: clamp(34px, 4.4vw, 52px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .stat span { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Pricing ---------- */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+  @media (max-width: 920px) { .tiers { grid-template-columns: 1fr; } }
+  .tier { display: flex; flex-direction: column; padding: 32px; }
+  .tier .icon { width: 44px; height: 44px; margin-bottom: 26px; }
+  .tier h3 { font-size: 15px; font-weight: 500; color: var(--soft); letter-spacing: 0.02em; }
+  .price { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 8px; }
+  .price b { font-size: 46px; font-weight: 600; letter-spacing: -0.04em; }
+  .price span { color: var(--muted); font-size: 14px; }
+  .tier p { color: var(--soft); font-size: 14px; min-height: 44px; }
+  .tier ul { list-style: none; margin: 26px 0 32px; display: grid; gap: 12px; flex: 1; }
+  .tier li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-2); }
+  .tier li svg { width: 16px; height: 16px; flex: none; margin-top: 3px; stroke: #a1a1aa; fill: none; stroke-width: 2; }
+  .tier .btn { justify-content: center; }
+  .tier.featured { box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.14), 0 40px 80px -16px rgba(0,0,0,1), 0 0 80px -30px rgba(255,255,255,0.15); }
+  .tag { position: absolute; top: 28px; right: 28px; font-size: 11px; font-weight: 600; color: #0b0b0c; background: var(--metal); padding: 4px 10px; border-radius: 999px; }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 760px; margin: 0 auto; }
+  .q { border-bottom: 1px solid var(--line); }
+  .q button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 0; text-align: left; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-2); transition: color 0.2s; }
+  .q button:hover { color: #fff; }
+  .q .plus { position: relative; width: 14px; height: 14px; flex: none; }
+  .q .plus::before, .q .plus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease); }
+  .q .plus::after { transform: rotate(90deg); }
+  .q.open .plus::after { transform: rotate(0); }
+  .q.open .plus::before { transform: rotate(180deg); }
+  .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease); }
+  .q.open .a { grid-template-rows: 1fr; }
+  .a > div { overflow: hidden; }
+  .a p { color: var(--soft); font-size: 15px; padding-bottom: 26px; max-width: 640px; }
+
+  /* ---------- Terminus: CTA + footer as one surface ---------- */
+  .terminus { padding: 80px 0 24px; }
+  .term {
+    position: relative; overflow: hidden; isolation: isolate;
+    border-radius: 48px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.012) 45%, rgba(0,0,0,0.55) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255,255,255,0.14),
+      inset 0 0 0 1px rgba(255,255,255,0.05),
+      0 60px 120px -30px rgba(0,0,0,1);
+  }
+  /* cursor-follow spotlight */
+  .term-glow {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.06), transparent 60%);
+    transition: opacity 0.6s ease;
+  }
+  .term:hover .term-glow { opacity: 1; }
+  /* oversized ghost facet, outlined in metal, drifting behind everything */
+  .term-ghost {
+    position: absolute; z-index: -1; pointer-events: none;
+    width: 760px; height: 760px; right: -220px; top: -160px; overflow: visible;
+    opacity: 0.09; animation: ghostSpin 90s linear infinite;
+  }
+  .term-ghost path { fill: none; stroke: url(#iconMetal); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+  @keyframes ghostSpin { to { transform: rotate(360deg); } }
+  /* fine facet hairline top edge */
+  .term::before {
+    content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  }
+
+  .term-top { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 48px; align-items: center; padding: 88px 72px 72px; }
+  @media (max-width: 920px) { .term-top { grid-template-columns: 1fr; padding: 64px 28px 48px; text-align: center; } .term-copy { display: flex; flex-direction: column; align-items: center; } }
+  .term-top .h2 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.045em; line-height: 0.98; margin: 20px 0 20px; }
+  .term-top .lede { margin-bottom: 36px; }
+
+  .join {
+    display: flex; align-items: center; gap: 6px; width: 100%; max-width: 480px;
+    padding: 6px 6px 6px 22px; border-radius: 999px;
+    background: rgba(0,0,0,0.45);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06);
+    transition: box-shadow 0.35s ease;
+  }
+  .join:focus-within { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 2px 6px rgba(0,0,0,0.6), 0 0 0 6px rgba(255,255,255,0.04); }
+  .join input {
+    flex: 1; min-width: 0; background: none; border: none; outline: none;
+    color: var(--ink); font: inherit; font-size: 14px;
+  }
+  .join input::placeholder { color: var(--muted); }
+  .join .btn { height: 42px; flex: none; }
+  .join .btn .done { display: none; }
+  .join.sent .btn .label { display: none; }
+  .join.sent .btn .done { display: inline; }
+  .assure { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 920px) { .assure { justify-content: center; } }
+  .assure span { display: inline-flex; align-items: center; gap: 8px; }
+  .assure span::before { content: ""; width: 5px; height: 5px; transform: rotate(45deg); background: var(--metal); border-radius: 1px; }
+
+  .term-visual { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .term-visual .stage { width: min(260px, 64vw); border-radius: 26%; }
+  .term-visual small { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* live coin band */
+  .regions { margin: 0 32px; border-radius: 24px; background: rgba(0,0,0,0.38); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .regions-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--soft);
+  }
+  .regions-head .mono { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .pulse { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #e4e4e7; display: inline-block; margin-right: 10px; }
+  .pulse::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); animation: ping 2.4s var(--ease) infinite; }
+  @keyframes ping { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+  .region-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+  @media (max-width: 920px) { .region-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 520px) { .region-grid { grid-template-columns: repeat(2, 1fr); } }
+  .region { padding: 18px 22px; border-right: 1px solid var(--line); font-family: var(--mono); transition: background 0.3s ease; }
+  .region:hover { background: rgba(255,255,255,0.025); }
+  .region:last-child { border-right: none; }
+  .region .rcode { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .region .time { display: block; font-size: 18px; color: var(--ink); margin: 6px 0 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .region .lat { font-size: 11px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .lat-bar { display: block; height: 2px; margin-top: 10px; border-radius: 2px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .lat-bar i { display: block; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0.85)); transform-origin: left; transition: transform 0.9s var(--ease); }
+
+  /* links */
+  .term-links { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 32px; padding: 64px 72px 48px; }
+  @media (max-width: 920px) { .term-links { grid-template-columns: 1fr 1fr; padding: 48px 28px 36px; } .term-manifesto { grid-column: 1 / -1; } }
+  .term-manifesto p { font-size: 15px; color: var(--soft); max-width: 280px; line-height: 1.6; }
+  .term-manifesto .sig { display: flex; gap: 8px; margin-top: 22px; }
+  .term-manifesto .sig svg { width: 22px; height: 22px; overflow: visible; }
+  .term-links h4 { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+  .term-links nav a {
+    position: relative; display: table; font-size: 14px; color: var(--soft); padding: 5px 0;
+    transition: color 0.25s ease, transform 0.45s var(--ease);
+  }
+  .term-links nav a::before {
+    content: ""; position: absolute; left: -14px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px;
+    transform: rotate(45deg) scale(0); background: var(--metal); border-radius: 1px;
+    transition: transform 0.45s var(--ease);
+  }
+  .term-links nav a:hover { color: #fff; transform: translateX(10px); }
+  .term-links nav a:hover::before { transform: rotate(45deg) scale(1); }
+
+  .term-legal {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin: 0 32px; padding: 22px 8px 26px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .term-legal .legal-links { display: flex; gap: 20px; }
+  .term-legal a:hover { color: var(--ink-2); }
+  .to-top {
+    display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px;
+    font-size: 12px; color: var(--soft);
+    background: rgba(255,255,255,0.04); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px var(--line);
+    transition: color 0.25s, background 0.25s, transform 0.45s var(--ease);
+  }
+  .to-top:hover { color: #fff; background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+  .to-top b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--metal); color: #0b0b0c; font-size: 13px; transition: transform 0.5s var(--ease); }
+  .to-top:hover b { transform: translateY(-2px); }
+
+  /* ---------- Reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(28px); filter: blur(8px); transition: opacity 0.9s var(--ease), transform 1.1s var(--ease), filter 0.9s ease; transition-delay: var(--d, 0s); }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+
+  [hidden] { display: none !important; }
+  .mono { font-family: var(--mono); }
+  :focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 3px; }
+
+  /* ---------- Cut lab results (replaces the spring curve) ---------- */
+  .ctrl label output { white-space: nowrap; }
+  .split-bar { display: flex; gap: 4px; height: 10px; }
+  .split-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.85)); transform-origin: left; transition: transform 0.9s var(--ease), opacity 0.4s ease; }
+  .split-bar i:nth-child(1) { flex: 40; } .split-bar i:nth-child(2) { flex: 30; opacity: 0.7; } .split-bar i:nth-child(3) { flex: 30; opacity: 0.45; }
+  .results { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .results div { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 12.5px; color: var(--soft); }
+  .results div b { font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .results div:last-child { padding-top: 10px; border-top: 1px dashed var(--line-2); }
+  .results div:last-child b { color: #fff; }
+  .lab-note { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Ledger ---------- */
+  .ledger { padding: 28px; }
+  .ledger-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 18px; background: rgba(0,0,0,0.38); box-shadow: inset 0 0 0 1px var(--line); }
+  .ledger table { width: 100%; min-width: 680px; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+  .ledger th { text-align: left; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 14px 18px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ledger td { padding: 14px 18px; color: var(--ink-2); border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ledger tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  .ledger tfoot td { color: #fff; border-bottom: none; }
+  .ledger td a { color: var(--soft); } .ledger td a:hover { color: #fff; }
+  .ledger-empty { padding: 34px 22px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .ledger-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; margin-top: 20px; font-size: 11.5px; color: var(--muted); }
+  .ledger-meta .memos { font-family: var(--mono); overflow-wrap: anywhere; }
+  .addr { display: flex; flex-wrap: wrap; gap: 10px; }
+  .addr-row { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--mono); font-size: 11.5px; color: var(--soft); padding: 4px 4px 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.03); box-shadow: inset 0 0 0 1px var(--line); }
+  .addr-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .addr-row button { font-size: 11px; padding: 4px 10px; border-radius: 999px; color: var(--ink-2); background: rgba(255,255,255,0.06); transition: background 0.2s, color 0.2s; }
+  .addr-row button:hover { color: #fff; background: rgba(255,255,255,0.12); }
+  @media (max-width: 520px) { .ledger { padding: 16px; } }
+
+  /* ---------- Launch CTA + dialog ---------- */
+  .launch-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  @media (max-width: 920px) { .launch-cta { align-items: center; } }
+  .launch-cta .btn .done, .launch-cta .btn.launched .label { display: none; }
+  .launch-cta .btn.launched .done { display: inline; }
+  .launch-cta .who { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .pulse.idle::after { animation: none; opacity: 0; }
+  .region { min-width: 0; } .region .lat { display: block; overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .regions { margin: 0 12px; } .region { padding: 14px 12px; } .region .time { font-size: 15px; } .regions-head { padding: 12px 14px; } }
+
+  dialog.launch {
+    margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
+    padding: 32px; border: none; border-radius: 32px; color: var(--ink);
+    background: radial-gradient(130% 130% at 50% 0%, #1a1a1d 0%, #0e0e10 60%, #070708 100%);
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.06), 0 40px 90px -20px rgba(0,0,0,1);
+  }
+  dialog.launch::backdrop { background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  dialog.launch[open] { animation: dlgIn 0.45s var(--ease); }
+  @keyframes dlgIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+  .dlg-head h3 { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; }
+  .dlg-close { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--soft); background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 1px var(--line); font-size: 18px; line-height: 1; }
+  .dlg-close:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .field { display: grid; gap: 8px; margin-bottom: 16px; }
+  .field label { font-size: 12.5px; color: var(--soft); display: flex; justify-content: space-between; gap: 10px; }
+  .field label small { color: var(--muted); font-size: 11.5px; }
+  .field input {
+    width: 100%; height: 46px; padding: 0 16px; border-radius: 14px; border: none; outline: none;
+    font: inherit; font-size: 14px; color: var(--ink); background: rgba(0,0,0,0.45);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 2px 6px rgba(0,0,0,0.6);
+    transition: box-shadow 0.3s ease;
+  }
+  .field input:focus { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.24), inset 0 2px 6px rgba(0,0,0,0.6), 0 0 0 5px rgba(255,255,255,0.04); }
+  .field input::placeholder { color: var(--faint); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 440px) { .field-row { grid-template-columns: 1fr; } dialog.launch { padding: 22px 18px; border-radius: 24px; } }
+  .field .hint { font-size: 11.5px; color: var(--muted); }
+  .field .hint button { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; font-size: 11.5px; }
+  .dlg-submit { width: 100%; justify-content: center; margin-top: 6px; }
+  .dlg-submit[disabled] { opacity: 0.6; cursor: progress; transform: none; }
+  .dlg-line { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .dlg-done { display: grid; gap: 14px; text-align: center; padding: 10px 0 4px; }
+  .dlg-done p { color: var(--soft); }
+  .dlg-done .cta-row { justify-content: center; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+    max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 999px; font-size: 13.5px; color: var(--ink);
+    background: rgba(18,18,21,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(255,255,255,0.06), 0 18px 40px -10px rgba(0,0,0,0.9);
+    transition: opacity 0.35s ease, transform 0.5s var(--ease);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 5 s intro ---------- */
+  .intro {
+    position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; text-align: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #1b1b1e 0%, #09090b 42%, #000 100%);
+    transition: opacity 0.45s ease, visibility 0.45s;
+    animation: introFail 0s linear 7s forwards; /* never stays up, even if a script fails */
+  }
+  .intro.out { opacity: 0; visibility: hidden; }
+  @keyframes introFail { to { visibility: hidden; } }
+  .intro::before {
+    content: ""; position: absolute; left: -50%; right: -50%; bottom: -20%; height: 60%; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 64px 64px; transform: perspective(500px) rotateX(62deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent);
+  }
+  .intro > * { position: relative; }
+  .intro .stage { width: min(240px, 58vw); cursor: default; animation: introRise 0.8s var(--ease) both; }
+  .intro .stage:hover, .intro .stage:active { transform: none; }
+  .intro-word { height: 26px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--soft); }
+  .intro-word span { display: inline-block; animation: introRise 0.6s var(--ease) both; }
+  .intro-title { font-size: clamp(34px, 6vw, 60px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; animation: introRise 0.9s var(--ease) 2.9s both; }
+  .intro-title .metal-text { display: inline-block; padding-bottom: 0.08em; }
+  .intro-line { width: min(240px, 58vw); height: 1.5px; background: rgba(255,255,255,0.08); }
+  .intro-line i { display: block; height: 100%; background: var(--metal); transform-origin: left; animation: introLoad 4.55s linear both; }
+  .intro-skip { position: absolute !important; right: 20px; bottom: 20px; font-size: 12px; padding: 8px 16px; border-radius: 999px; color: var(--soft); background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .intro-skip:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  body.intro-on { overflow: hidden; }
+  @keyframes introRise { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
+  @keyframes introLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro { display: none; }
+    .split-bar i, .toast, .lat-bar i { transition: none; }
+    dialog.launch[open] { animation: none; }
+    .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+    .strip-track { animation: none; }
+    body::before { animation: none; }
+    .term-ghost, .pulse::after, .spark, .icon-flare { animation: none; }
+    * { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO (5 s) ============ -->
+<div class="intro" id="intro" data-section="intro">
+  <div class="stage" id="introStage" aria-hidden="true"></div>
+  <p class="intro-word" id="introWord" aria-live="polite"></p>
+  <p class="intro-title">Every coin,<br><span class="metal-text">cut in three.</span></p>
+  <div class="intro-line" aria-hidden="true"><i></i></div>
+  <button type="button" class="intro-skip" id="introSkip">Skip</button>
+</div>
+<noscript><style>.intro { display: none; } .reveal { opacity: 1; transform: none; filter: none; }</style></noscript>
+
+<!-- Shared material: metal gradient + finish filters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="iconMetal" gradientUnits="userSpaceOnUse" x1="120" y1="14" x2="120" y2="226">
+      <stop offset="0%" stop-color="#fbfbfb" />
+      <stop offset="18%" stop-color="#e4e4e4" />
+      <stop offset="55%" stop-color="#cccbcb" />
+      <stop offset="100%" stop-color="#9e9d9d" />
+    </linearGradient>
+    <filter id="iconFinish" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="11" flood-color="#000" flood-opacity="0.82" result="shadow" />
+      <feOffset in="SourceAlpha" dx="0" dy="1.2" result="offsetAlpha" />
+      <feComposite in="SourceAlpha" in2="offsetAlpha" operator="out" result="topEdge" />
+      <feFlood flood-color="#fff" flood-opacity="0.65" result="edgeColor" />
+      <feComposite in="edgeColor" in2="topEdge" operator="in" result="topHighlight" />
+      <feMerge><feMergeNode in="shadow" /><feMergeNode in="SourceGraphic" /><feMergeNode in="topHighlight" /></feMerge>
+    </filter>
+    <filter id="iconFinishSm" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.85" result="shadow" />
+      <feOffset in="SourceAlpha" dx="0" dy="2.4" result="offsetAlpha" />
+      <feComposite in="SourceAlpha" in2="offsetAlpha" operator="out" result="topEdge" />
+      <feFlood flood-color="#fff" flood-opacity="0.7" result="edgeColor" />
+      <feComposite in="edgeColor" in2="topEdge" operator="in" result="topHighlight" />
+      <feMerge><feMergeNode in="shadow" /><feMergeNode in="SourceGraphic" /><feMergeNode in="topHighlight" /></feMerge>
+    </filter>
+    <!-- 3D hero: brushed front face with a diagonal sheen, darker extrusion sides -->
+    <linearGradient id="iconMetalFront" gradientUnits="userSpaceOnUse" x1="30" y1="10" x2="215" y2="230">
+      <stop offset="0%" stop-color="#8d8d8f" />
+      <stop offset="22%" stop-color="#f4f4f4" />
+      <stop offset="44%" stop-color="#a6a6a8" />
+      <stop offset="68%" stop-color="#d9d9da" />
+      <stop offset="100%" stop-color="#6e6e70" />
+    </linearGradient>
+    <linearGradient id="iconMetalDark" gradientUnits="userSpaceOnUse" x1="200" y1="20" x2="40" y2="230">
+      <stop offset="0%" stop-color="#9c9c9e" />
+      <stop offset="45%" stop-color="#4a4a4d" />
+      <stop offset="100%" stop-color="#1e1e20" />
+    </linearGradient>
+    <filter id="iconEdge" x="-10%" y="-10%" width="120%" height="120%">
+      <feOffset in="SourceAlpha" dx="0" dy="1.4" result="o1" />
+      <feComposite in="SourceAlpha" in2="o1" operator="out" result="topEdge" />
+      <feFlood flood-color="#fff" flood-opacity="0.85" />
+      <feComposite in2="topEdge" operator="in" result="hi" />
+      <feOffset in="SourceAlpha" dx="0" dy="-1.4" result="o2" />
+      <feComposite in="SourceAlpha" in2="o2" operator="out" result="botEdge" />
+      <feFlood flood-color="#000" flood-opacity="0.55" />
+      <feComposite in2="botEdge" operator="in" result="lo" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="hi" /><feMergeNode in="lo" /></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<!-- ============ NAV ============ -->
+<nav class="nav pill" data-section="nav">
+  <a href="#top" class="brand"><svg viewBox="0 0 240 240" data-icon="0" data-metal></svg>Facet</a>
+  <div class="nav-links">
+    <a href="#platform">The cut</a>
+    <a href="#motion">Cut lab</a>
+    <a href="#pricing">The split</a>
+    <a href="#ledger">Ledger</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-end">
+    <a class="nav-x" data-link="x" target="_blank" rel="noopener">Twitter</a>
+    <a href="#start" class="btn btn-metal">Launch a coin <span class="arrow">→</span></a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top" data-section="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <a href="#platform" class="badge reveal"><b>6h</b> Holders are paid every round <span class="chev">›</span></a>
+      <h1 class="reveal" style="--d:.08s">Every coin,<br><span class="metal-text">cut in three.</span></h1>
+      <p class="lede reveal" style="--d:.16s">Facet is a launchpad on Raydium LaunchLab. Every trade pays a 1% fee, and the fee is cut three ways: holders get paid, dips get bought, supply gets burned.</p>
+      <div class="cta-row reveal" style="--d:.24s">
+        <a href="#start" class="btn btn-metal btn-lg">Launch a coin <span class="arrow">→</span></a>
+        <a href="#motion" class="btn btn-ghost btn-lg"><svg class="play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" /></svg>See the cut</a>
+      </div>
+      <div class="chips reveal" style="--d:.32s" id="heroChips">
+        <button class="chip">
+          <span class="chip-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" /></svg></span>
+          <span><b>Diamond</b><small>Pays holders</small></span>
+          <div class="bar"></div>
+        </button>
+        <button class="chip">
+          <span class="chip-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" /><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" /><path d="M12 14.6v2" /></svg></span>
+          <span><b>Shield</b><small>Buys the dip</small></span>
+          <div class="bar"></div>
+        </button>
+        <button class="chip">
+          <span class="chip-ico"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3z" /><path d="M12 10.5 15.2 16H8.8z" /></svg></span>
+          <span><b>Triangle</b><small>Burns supply</small></span>
+          <div class="bar"></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-scene reveal" style="--d:.15s" id="heroScene">
+      <div class="scene3d">
+        <div class="world" id="world">
+          <div class="floor"></div>
+          <div class="floor-glow"></div>
+          <div class="ped-shadow"></div>
+
+          <div class="ray" style="transform:translate(-50%,-50%) translate3d(-370px,40px,50px)"></div>
+          <div class="ray" style="transform:translate(-50%,-50%) translate3d(375px,-30px,-40px)"></div>
+          <div class="ray" style="transform:translate(-50%,-50%) translate3d(-180px,-150px,-230px)"></div>
+
+          <div class="panel p-back"><i class="plus tl">+</i><i class="plus tr">+</i><i class="plus bl">+</i><i class="plus br">+</i></div>
+          <div class="panel p-tile"><i class="plus tl">+</i><i class="plus br">+</i><div class="tile"><svg viewBox="0 0 240 240" data-icon="1" data-metal></svg></div></div>
+          <div class="panel p-list" id="pList"><i class="plus tl">+</i><i class="plus tr">+</i><i class="plus bl">+</i><i class="plus br">+</i>
+            <span>DIAMOND</span><span>SHIELD</span><span>TRIANGLE</span><span>LEDGER</span>
+          </div>
+
+          <div class="ped"><div class="f top"></div><div class="f front"></div><div class="f side"></div></div>
+          <div class="icon3d" id="heroStage" role="button" aria-label="Next facet"></div>
+          <div class="icon-flare"></div>
+
+          <div class="panel p-map"><i class="plus tl">+</i><i class="plus tr">+</i><i class="plus bl">+</i><i class="plus br">+</i><svg id="worldMap" viewBox="0 0 400 210"></svg></div>
+
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(-192px,150px,128px);--t:.2s"></div>
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(256px,150px,64px);--t:1.1s"></div>
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(128px,150px,256px);--t:2s"></div>
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(-64px,150px,-256px);--t:.7s"></div>
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(320px,-170px,-40px);--t:1.6s"></div>
+          <div class="spark" style="transform:translate(-50%,-50%) translate3d(-300px,-250px,-70px);--t:2.4s"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ STRIP ============ -->
+<div class="strip" data-section="marquee">
+  <div class="strip-inner">
+    <div class="strip-track" id="stripTrack">
+      <span><svg viewBox="0 0 240 240" data-icon="0"></svg>1% fee on every trade</span>
+      <span><svg viewBox="0 0 240 240" data-icon="1"></svg>0% to the creator</span>
+      <span><svg viewBox="0 0 240 240" data-icon="2"></svg>0% to Facet</span>
+      <span><svg viewBox="0 0 240 240" data-icon="0"></svg>A round every 6 hours</span>
+      <span><svg viewBox="0 0 240 240" data-icon="1"></svg>Fixed supply of 1,000,000,000</span>
+      <span><svg viewBox="0 0 240 240" data-icon="2"></svg>No mint or freeze authority</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ THE CUT ============ -->
+<section id="platform" data-section="platform">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow reveal">The cut</div>
+      <h2 class="h2 reveal" style="--d:.06s">Three facets.<br><span class="metal-text">One fee.</span></h2>
+      <p class="lede reveal" style="--d:.12s">Every coin on Facet pays the same 1% fee and cuts it the same way. No creator cut, no Facet cut. Every payout, buy and burn is listed in the ledger.</p>
+    </div>
+
+    <div class="bento">
+      <article class="card reveal">
+        <span class="num">01</span>
+        <svg class="icon" viewBox="0 0 240 240" data-icon="0" data-metal></svg>
+        <h3>Diamond</h3>
+        <p>Holders get paid every round. 0.4% of every trade goes into the pot, shared by balance at the snapshot.</p>
+        <ul><li>A round every 6 hours</li><li>Paid in SOL, straight to your wallet</li><li>Hold 0.1 SOL worth or more</li></ul>
+      </article>
+      <article class="card reveal" style="--d:.08s">
+        <span class="num">02</span>
+        <svg class="icon" viewBox="0 0 240 240" data-icon="1" data-metal></svg>
+        <h3>Shield</h3>
+        <p>A reserve that waits. When a coin falls 30% under its 24h high, the reserve buys it back and burns it.</p>
+        <ul><li>0.3% of every trade</li><li>Up to 20% of the reserve per buy</li><li>Everything it buys is burned</li></ul>
+      </article>
+      <article class="card reveal" style="--d:.16s">
+        <span class="num">03</span>
+        <svg class="icon" viewBox="0 0 240 240" data-icon="2" data-metal></svg>
+        <h3>Triangle</h3>
+        <p>Supply only goes down. 0.3% of every trade buys the coin and burns it, every round.</p>
+        <ul><li>Buy and burn after each round</li><li>Every burn is a Solscan link</li><li>No new supply is ever minted</li></ul>
+      </article>
+
+      <article class="card wide reveal">
+        <div>
+          <div class="eyebrow">The rule</div>
+          <h3 style="font-size:28px;margin:14px 0 12px;letter-spacing:-0.03em">One rule.<br>Written down.</h3>
+          <p>The whole launchpad fits in a few lines. It is the same for every coin, with no exceptions.</p>
+        </div>
+        <pre class="code"><div class="code-top"><i></i><i></i><i></i></div><span class="c">// the rule, the same for every coin</span>
+<span class="k">facet</span> <span class="n">fee</span> {
+  <span class="k">take</span>     <span class="s">1%</span>    of every curve trade
+  <span class="n">diamond</span>  <span class="s">0.4%</span>  <span class="k">-&gt;</span> holders   every 6h
+  <span class="n">shield</span>   <span class="s">0.3%</span>  <span class="k">-&gt;</span> reserve   buys at -30% from 24h high
+  <span class="n">triangle</span> <span class="s">0.3%</span>  <span class="k">-&gt;</span> burn      every 6h
+  <span class="n">creator</span>  <span class="s">0%</span>    <span class="n">facet</span> <span class="s">0%</span>
+}</pre>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUT LAB ============ -->
+<section id="motion" data-section="motion-lab">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow reveal">Cut lab</div>
+      <h2 class="h2 reveal" style="--d:.06s">Watch the <span class="metal-text">cut.</span></h2>
+      <p class="lede reveal" style="--d:.12s">Drag the volume. Every trade pays 1%, and the fee splits the same way every time.</p>
+    </div>
+
+    <div class="lab">
+      <div class="surface lab-stage-wrap reveal">
+        <div class="stage" id="labStage" role="button" aria-label="Next facet"></div>
+        <div class="pill" id="labDock">
+          <button class="tab active"><svg viewBox="0 0 240 240" data-icon="0"></svg><span>Diamond</span><div class="bar"></div></button>
+          <button class="tab"><svg viewBox="0 0 240 240" data-icon="1"></svg><span>Shield</span><div class="bar"></div></button>
+          <button class="tab"><svg viewBox="0 0 240 240" data-icon="2"></svg><span>Triangle</span><div class="bar"></div></button>
+        </div>
+      </div>
+
+      <div class="surface lab-controls reveal" style="--d:.08s">
+        <div class="presets" id="presets">
+          <button data-vol="10">10 SOL</button>
+          <button data-vol="100" class="on">100 SOL</button>
+          <button data-vol="1000">1,000 SOL</button>
+          <button data-vol="10000">10,000 SOL</button>
+        </div>
+        <div class="ctrl">
+          <label for="volRange">Volume per round <output id="volOut">100 SOL</output></label>
+          <input type="range" id="volRange" min="0" max="1000" value="500" />
+        </div>
+        <div class="ctrl">
+          <label for="roundRange">Rounds <output id="roundOut">4</output></label>
+          <input type="range" id="roundRange" min="1" max="28" value="4" />
+        </div>
+        <div class="curve">
+          <div class="split-bar" id="splitBar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="curve-meta"><span>Diamond</span><span>Fee total</span><span>Triangle</span></div>
+          <div class="results" id="labResults" aria-live="polite"></div>
+        </div>
+        <p class="lab-note">Math on the volume you set. It is not a forecast of any coin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section style="padding-top:40px" data-section="stats">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat reveal"><b><span data-count="1">0</span>%</b><span>Fee on every trade</span></div>
+      <div class="stat reveal" style="--d:.06s"><b><span data-count="3">0</span></b><span>Facets, the same for every coin</span></div>
+      <div class="stat reveal" style="--d:.12s"><b><span data-count="6">0</span>h</b><span>Round length</span></div>
+      <div class="stat reveal" style="--d:.18s"><b><span data-count="1">0</span>B</b><span>Fixed supply per coin</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE SPLIT ============ -->
+<section id="pricing" data-section="pricing">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center">
+      <div class="eyebrow reveal">The split</div>
+      <h2 class="h2 reveal" style="--d:.06s">Where the <span class="metal-text">1% goes.</span></h2>
+      <p class="lede reveal" style="--d:.12s;margin:0 auto">Same split on every coin, on every trade.</p>
+    </div>
+
+    <div class="tiers">
+      <div class="surface tier reveal">
+        <svg class="icon" viewBox="0 0 240 240" data-icon="0" data-metal></svg>
+        <h3>Diamond</h3>
+        <div class="price"><b>0.4%</b><span>/ of every trade</span></div>
+        <p>Paid to holders every round.</p>
+        <ul id="tierA"></ul>
+        <a href="#ledger" class="btn btn-ghost">See holders</a>
+      </div>
+      <div class="surface tier featured reveal" style="--d:.08s;position:relative">
+        <span class="tag">Dip buyer</span>
+        <svg class="icon" viewBox="0 0 240 240" data-icon="1" data-metal></svg>
+        <h3>Shield</h3>
+        <div class="price"><b>0.3%</b><span>/ of every trade</span></div>
+        <p>Held as a reserve for the dips.</p>
+        <ul id="tierB"></ul>
+        <a href="#ledger" class="btn btn-metal">See the reserve</a>
+      </div>
+      <div class="surface tier reveal" style="--d:.16s">
+        <svg class="icon" viewBox="0 0 240 240" data-icon="2" data-metal></svg>
+        <h3>Triangle</h3>
+        <div class="price"><b>0.3%</b><span>/ of every trade</span></div>
+        <p>Spent on buying and burning supply.</p>
+        <ul id="tierC"></ul>
+        <a href="#ledger" class="btn btn-ghost">See the burns</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="padding-top:40px" data-section="faq">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center;margin-bottom:40px">
+      <div class="eyebrow reveal">FAQ</div>
+      <h2 class="h2 reveal" style="--d:.06s">Questions, <span class="metal-text">answered.</span></h2>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ LEDGER ============ -->
+<section id="ledger" style="padding-top:40px" data-section="ledger">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow reveal">Ledger</div>
+      <h2 class="h2 reveal" style="--d:.06s">Every action,<br><span class="metal-text">on chain.</span></h2>
+      <p class="lede reveal" style="--d:.12s">Payouts, buys and burns, read straight from the Facet wallet. Nothing here is typed in.</p>
+    </div>
+    <div class="surface ledger reveal">
+      <div class="ledger-scroll" tabindex="0" aria-label="Ledger">
+        <table>
+          <thead><tr><th scope="col">Round</th><th scope="col">Closed</th><th scope="col">Diamond paid</th><th scope="col">Shield buys</th><th scope="col">Burned</th><th scope="col">Tx</th></tr></thead>
+          <tbody id="ledgerRows"></tbody>
+          <tfoot id="ledgerTotals" hidden></tfoot>
+        </table>
+        <p class="ledger-empty" id="ledgerEmpty"></p>
+      </div>
+      <div class="ledger-meta">
+        <span class="memos">facet:diamond:&lt;coin&gt;:&lt;round&gt;:&lt;lamports&gt; · facet:shield:&lt;coin&gt;:&lt;lamports&gt; · facet:burn:&lt;coin&gt;:&lt;lamports&gt;</span>
+        <div class="addr">
+          <span class="addr-row" data-addr="keeperWallet" hidden>Facet wallet <span></span><button type="button">Copy</button></span>
+          <span class="addr-row" data-addr="contractAddress" hidden>Contract <span></span><button type="button">Copy</button></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TERMINUS: LAUNCH + FOOTER ============ -->
+<footer class="terminus" id="start" data-section="footer">
+  <div class="wrap">
+    <div class="term reveal" id="term">
+      <div class="term-glow"></div>
+      <svg class="term-ghost" viewBox="0 0 240 240" aria-hidden="true"><path id="ghostPath" /></svg>
+
+      <!-- CTA -->
+      <div class="term-top">
+        <div class="term-copy">
+          <div class="eyebrow">Launch</div>
+          <h2 class="h2">Launch your<br><span class="metal-text">coin.</span></h2>
+          <p class="lede">Connect a wallet, name it, sign once. It costs about 0.03 SOL in network fees and rent, plus any first buy.</p>
+          <div class="launch-cta" id="joinForm">
+            <button class="btn btn-metal btn-lg" type="button" id="launchBtn"><span class="label">Connect wallet <span class="arrow">→</span></span><span class="done">Launched ✓</span></button>
+            <span class="who" id="walletWho" hidden></span>
+          </div>
+          <div class="assure"><span>1% fee, cut in three</span><span>0% to the creator</span><span>0% to Facet</span></div>
+        </div>
+        <div class="term-visual">
+          <div class="stage" id="ctaStage" role="button" aria-label="Next facet"></div>
+          <small>TAP TO TURN THE FACET</small>
+        </div>
+      </div>
+
+      <!-- Live coin band -->
+      <div class="regions">
+        <div class="regions-head">
+          <span><i class="pulse idle" id="bandPulse"></i><span id="bandRound">Round 1 · closes in --:--:--</span></span>
+          <span class="mono" id="regionStamp"></span>
+        </div>
+        <div class="region-grid" id="regionGrid"></div>
+      </div>
+
+      <!-- Links -->
+      <div class="term-links">
+        <div class="term-manifesto">
+          <p>Every coin, cut in three: one facet pays, one covers, one burns.</p>
+          <div class="sig">
+            <svg viewBox="0 0 240 240" data-icon="0" data-metal></svg>
+            <svg viewBox="0 0 240 240" data-icon="1" data-metal></svg>
+            <svg viewBox="0 0 240 240" data-icon="2" data-metal></svg>
+          </div>
+        </div>
+        <div><h4>Product</h4><nav><a href="#platform">The cut</a><a href="#motion">Cut lab</a><a href="#pricing">The split</a><a href="#ledger">Ledger</a></nav></div>
+        <div><h4>Verify</h4><nav><a data-link="keeperSolscan" target="_blank" rel="noopener">Facet wallet on Solscan</a><a data-link="contractSolscan" target="_blank" rel="noopener">Contract on Solscan</a><a data-link="dexscreener" target="_blank" rel="noopener">DexScreener</a><a data-link="launchlab" target="_blank" rel="noopener">Raydium LaunchLab</a></nav></div>
+        <div><h4>Rules</h4><nav><a href="#pricing">Fee split</a><a href="#faq" data-faq="1">Rounds</a><a href="#faq" data-faq="2">Shield trigger</a><a href="#faq">FAQ</a></nav></div>
+        <div><h4>Connect</h4><nav><a data-link="x" target="_blank" rel="noopener">X</a><a data-link="repo" target="_blank" rel="noopener">GitHub</a></nav></div>
+      </div>
+
+      <div class="term-legal">
+        <span>© 2026 Facet · Not financial advice. Meme coins can lose all their value. Verify the contract on the official X.</span>
+        <a href="#top" class="to-top"><b>↑</b>Back to top</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ LAUNCH DIALOG ============ -->
+<dialog class="launch" id="launchDlg" aria-labelledby="dlgTitle">
+  <form id="launchForm" method="dialog" novalidate>
+    <div class="dlg-head">
+      <h3 id="dlgTitle">Launch a coin</h3>
+      <button type="button" class="dlg-close" id="dlgClose" aria-label="Close">×</button>
+    </div>
+    <div id="dlgFields">
+      <div class="field-row">
+        <div class="field"><label for="fName">Coin name</label><input id="fName" name="name" maxlength="32" autocomplete="off" required /></div>
+        <div class="field"><label for="fTicker">Ticker</label><input id="fTicker" name="ticker" maxlength="10" autocomplete="off" required style="text-transform:uppercase" /></div>
+      </div>
+      <div class="field"><label for="fImage">Image <small>https link to a png, jpg or gif</small></label><input id="fImage" name="image" type="url" inputmode="url" placeholder="https://" autocomplete="off" /></div>
+      <div class="field"><label for="fMeta">Metadata <small>https link to the coin's JSON</small></label><input id="fMeta" name="meta" type="url" inputmode="url" placeholder="https://" autocomplete="off" />
+        <span class="hint"><button type="button" id="copyMeta">Copy the JSON</button> with your name, ticker and image, host it, then paste its link.</span></div>
+      <div class="field"><label for="fBuy">First buy (SOL, optional)</label><input id="fBuy" name="buy" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></div>
+      <button class="btn btn-metal btn-lg dlg-submit" type="submit" id="dlgSubmit">Sign and launch</button>
+      <p class="dlg-line" id="dlgLine">One signature creates the coin on Raydium LaunchLab: 1,000,000,000 supply, no mint or freeze authority, the 1% fee. About 0.03 SOL plus your first buy.</p>
+    </div>
+    <div class="dlg-done" id="dlgDone" hidden>
+      <svg viewBox="0 0 240 240" data-icon="0" data-metal style="width:64px;height:64px;margin:0 auto;overflow:visible"></svg>
+      <p>Launched. Your coin is live on the curve.</p>
+      <div class="cta-row"><a class="btn btn-ghost" id="doneDex" target="_blank" rel="noopener">DexScreener ↗</a><a class="btn btn-ghost" id="doneScan" target="_blank" rel="noopener">Solscan ↗</a></div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./assets/rules.js"></script>
+<script>
+/* =========================================================
+   CONFIG (an empty value hides its button, link or row)
+   ========================================================= */
+window.FACET_CONFIG = {
+  ticker: "FACET",
+  site: "",
+  contractAddress: "",
+  x: "https://x.com/onFACET",
+  repo: "",
+  keeperWallet: "",
+  platformConfig: "",                                       // LaunchLab platform config id (keeper/createPlatformConfig.js prints it)
+  launchConfig: "6s1xP3hpbAfFoNtUNF8mfHsjr2Bd97JxFJRWLbL6aHuX", // LaunchLab global config: SOL, constant-product curve
+  startedAt: "",                                            // ISO time the keeper started; round 1 is the round in progress then
+  rpc: "https://solana-rpc.publicnode.com",                 // keyless and accepts browser requests (api.mainnet-beta refuses them)
+  rpcFallback: ["https://api.mainnet-beta.solana.com"],    // tried when the RPC above fails
+  rpcCanScan: false,                                        // true if the RPC allows getProgramAccounts on LaunchLab
+  ledgerCache: "",                                          // "./ledger.json" if the keeper's ledger file is published next to this page
+  coins: [],                                                // extra mint addresses to show; the platform's own coins are read from chain
+  rule: {
+    feeBps: 100, diamondBps: 40, shieldBps: 30, triangleBps: 30, creatorBps: 0, facetBps: 0,
+    roundHours: 6, diamondMinSol: 0.1, dustLamports: 5000,
+    shieldTriggerPct: 30, shieldSpendPct: 20, shieldCooldownMin: 60, priceMaxAgeSec: 120,
+    supply: 1000000000, decimals: 6
+  }
+};
+const CFG = window.FACET_CONFIG;
+const FR = window.FacetRules;
+const RULE = Object.assign({}, FR.DEFAULT_RULE, CFG.rule);
+
+/* =========================================================
+   GEOMETRY (from source DNA)
+   ========================================================= */
+const ICON_PATHS = [
+  "M79.8 66.5 L133.5 120 L80.1 174 L26.5 120 Z M79.8 94.1 L105.6 120 L80 145.8 L54.1 120 Z M159.9 66.5 L213.5 120 L159.9 174 L106.4 120 Z M159.9 94.1 L185.4 120 L159.9 145.8 L134.1 120 Z M119.6 27.1 L136.3 43.5 L119.9 59.5 L103.2 43.7 Z M119.5 180.3 L136.9 196.4 L119.5 212.6 L102.9 196.4 Z",
+  "M33.5 13.6 H206.5 V190.6 C206.5 211.5 191.4 226.6 170.5 226.6 H69.5 C48.6 226.6 33.5 211.5 33.5 190.6 Z M53.3 33.4 H186.7 V190.4 C186.7 200.5 180.6 206.6 170.5 206.6 H69.5 C59.4 206.6 53.3 200.5 53.3 190.4 Z M81.5 156.7 C71.3 145.2 66.8 133 66.8 119.5 C66.8 90.4 90.6 66.8 120 66.8 C149.4 66.8 173.2 90.4 173.2 119.5 C173.2 133 168.7 145.2 158.5 156.7 L147.3 138.6 C150.8 133.2 152.2 126.5 152.2 119.5 C152.2 101.8 137.8 87.8 120 87.8 C102.2 87.8 87.8 101.8 87.8 119.5 C87.8 126.5 89.2 133.2 92.7 138.6 Z M120 132.9 L153.3 185.9 H86.5 Z",
+  "M120.2 28.1 L226.7 213.5 H13.2 Z M120.1 67 L146.8 113.3 H93.9 Z M92.5 133.4 H147.9 L120.2 179.6 Z M75.5 145.3 L105 193.3 H48.5 Z M164.9 145.3 L192.4 193.3 H135.4 Z"
+];
+
+function lineSeg(x1, y1, x2, y2) {
+  return [x1 + (x2 - x1) / 3, y1 + (y2 - y1) / 3, x1 + ((x2 - x1) * 2) / 3, y1 + ((y2 - y1) * 2) / 3, x2, y2];
+}
+function polyToCubics(pts) {
+  const out = [pts[0][0], pts[0][1]];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    out.push(...lineSeg(a[0], a[1], b[0], b[1]));
+  }
+  return out;
+}
+
+const DIAMOND_OUTER = polyToCubics([[79.8,66.5],[106.6,93.3],[133.5,120.0],[106.8,147.0],[80.1,174.0],[53.3,147.0],[26.5,120.0],[53.1,93.3]]);
+const DIAMOND_INNER = polyToCubics([[79.8,94.1],[92.7,107.0],[105.6,120.0],[92.8,132.9],[80.0,145.8],[67.0,132.9],[54.1,120.0],[66.9,107.0]]);
+const SHIELD_OUTER = [120.0,13.6, ...lineSeg(120.0,13.6,206.5,13.6), ...lineSeg(206.5,13.6,206.5,190.6), 206.5,211.5,191.4,226.6,170.5,226.6, ...lineSeg(170.5,226.6,120.0,226.6), ...lineSeg(120.0,226.6,69.5,226.6), 48.6,226.6,33.5,211.5,33.5,190.6, ...lineSeg(33.5,190.6,33.5,13.6), ...lineSeg(33.5,13.6,120.0,13.6)];
+const SHIELD_INNER = [120.0,33.4, ...lineSeg(120.0,33.4,186.7,33.4), ...lineSeg(186.7,33.4,186.7,190.4), 186.7,200.5,180.6,206.6,170.5,206.6, ...lineSeg(170.5,206.6,120.0,206.6), ...lineSeg(120.0,206.6,69.5,206.6), 59.4,206.6,53.3,200.5,53.3,190.4, ...lineSeg(53.3,190.4,53.3,33.4), ...lineSeg(53.3,33.4,120.0,33.4)];
+const TRIANGLE_OUTER = polyToCubics([[120.2,28.1],[155.7,89.9],[191.2,151.7],[226.7,213.5],[120.0,213.5],[13.2,213.5],[48.8,151.7],[84.5,89.9]]);
+const TRIANGLE_INNER = polyToCubics([[120.1,67.0],[144.2,109.1],[168.3,151.2],[192.4,193.3],[120.4,193.3],[48.5,193.3],[72.4,151.2],[96.2,109.1]]);
+const LAYER2_DIAMOND = polyToCubics([[118.0,131.6],[106.4,120.0],[159.9,66.5],[213.5,120.0],[159.9,174.0],[116.0,129.6],[130.0,115.6],[159.9,145.8],[185.4,120.0],[159.9,94.1],[134.1,120.0],[132.0,117.6]]);
+const LAYER2_SHIELD = [81.5,156.7, 71.3,145.2,66.8,133.0,66.8,119.5, 66.8,90.4,90.6,66.8,120.0,66.8, 149.4,66.8,173.2,90.4,173.2,119.5, 173.2,126.5,171.2,133.8,167.6,141.0, 165.0,146.4,162.0,151.6,158.5,156.7, ...lineSeg(158.5,156.7,147.3,138.6), 150.8,133.2,152.2,126.5,152.2,119.5, 152.2,101.8,137.8,87.8,120.0,87.8, 102.2,87.8,87.8,101.8,87.8,119.5, 87.8,124.2,88.6,128.8,90.2,133.2, 90.9,135.1,91.7,136.9,92.7,138.6, ...lineSeg(92.7,138.6,81.5,156.7)];
+const LAYER2_TRIANGLE = polyToCubics([[70.8,133.4],[82.4,113.3],[120.2,113.3],[158.0,113.3],[163.8,123.3],[169.5,133.4],[154.0,133.4],[137.0,133.4],[120.2,133.4],[103.4,133.4],[86.4,133.4],[74.0,133.4]]);
+const LAYER3_DIAMOND = polyToCubics([[119.6,27.1],[136.3,43.5],[119.9,59.5],[103.2,43.7]]);
+const LAYER3_SHIELD = polyToCubics([[120.0,16.5],[129.0,23.5],[120.0,30.5],[111.0,23.5]]);
+const LAYER3_TRIANGLE = polyToCubics([[120.2,40.0],[128.5,52.0],[120.2,62.0],[111.9,52.0]]);
+const LAYER4_DIAMOND = polyToCubics([[119.5,180.3],[128.2,188.3],[136.9,196.4],[119.5,212.6],[102.9,196.4],[111.2,188.3]]);
+const LAYER4_SHIELD = polyToCubics([[120.0,132.9],[136.6,159.4],[153.3,185.9],[120.0,185.9],[86.5,185.9],[103.2,159.4]]);
+const LAYER4_TRIANGLE = [120.2,179.6, ...lineSeg(120.2,179.6,153.9,123.3), ...lineSeg(153.9,123.3,169.5,133.4), 152.5,163.3,135.4,193.3,120.2,203.0, 105.0,193.3,87.9,163.3,70.8,133.4, ...lineSeg(70.8,133.4,86.5,123.3), ...lineSeg(86.5,123.3,120.2,179.6)];
+
+const STATES = [
+  [[...DIAMOND_OUTER, ...DIAMOND_INNER], LAYER2_DIAMOND, LAYER3_DIAMOND, LAYER4_DIAMOND],
+  [[...SHIELD_OUTER, ...SHIELD_INNER], LAYER2_SHIELD, LAYER3_SHIELD, LAYER4_SHIELD],
+  [[...TRIANGLE_OUTER, ...TRIANGLE_INNER], LAYER2_TRIANGLE, LAYER3_TRIANGLE, LAYER4_TRIANGLE]
+];
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =========================================================
+   STATIC ICONS
+   ========================================================= */
+document.querySelectorAll("svg[data-icon]").forEach(svg => {
+  const d = ICON_PATHS[+svg.dataset.icon];
+  svg.innerHTML = svg.hasAttribute("data-metal")
+    ? `<g fill="url(#iconMetal)" filter="url(#iconFinishSm)"><path fill-rule="evenodd" d="${d}"/></g>`
+    : `<path fill-rule="evenodd" d="${d}"/>`;
+});
+// duplicate marquee content for seamless loop
+const track = document.getElementById("stripTrack");
+track.innerHTML += track.innerHTML;
+
+/* =========================================================
+   SPRING MORPH ENGINE
+   ========================================================= */
+function stepSpring(val, target, vel, k, c, dt) {
+  const force = -k * (val - target) - c * vel;
+  const nv = vel + force * dt;
+  return [val + nv * dt, nv];
+}
+function buildSinglePath(n) {
+  let d = `M ${n[0].toFixed(2)} ${n[1].toFixed(2)}`;
+  for (let i = 2; i < n.length; i += 6)
+    d += ` C ${n[i].toFixed(2)} ${n[i+1].toFixed(2)}, ${n[i+2].toFixed(2)} ${n[i+3].toFixed(2)}, ${n[i+4].toFixed(2)} ${n[i+5].toFixed(2)}`;
+  return d + " Z";
+}
+function buildCompoundPath(n) {
+  const h = n.length / 2;
+  return buildSinglePath(n.slice(0, h)) + " " + buildSinglePath(n.slice(h));
+}
+
+class Morph {
+  constructor(stage, { dock = null, tabSel = ".tab", interval = 2.4, k = 175, c = 22, start = 0, depth = 0, onSwitch = null } = {}) {
+    const P = `<path fill-rule="evenodd"/><path/><path/><path/>`;
+    if (depth) {
+      // extruded 3D icon: stacked slices behind a brushed front face
+      let html = `<div class="m3d">`;
+      for (let i = depth; i >= 1; i--)
+        html += `<svg viewBox="0 0 240 240" style="transform:translateZ(${(-i * 2.2).toFixed(1)}px)"><g fill="url(#iconMetalDark)">${P}</g></svg>`;
+      html += `<svg viewBox="0 0 240 240"><g fill="url(#iconMetalFront)" filter="url(#iconEdge)">${P}</g></svg></div>`;
+      stage.innerHTML = html;
+      this.svg = stage.querySelector(".m3d");
+    } else {
+      stage.innerHTML = `<svg viewBox="0 0 240 240"><g filter="url(#iconFinish)" fill="url(#iconMetal)">${P}</g></svg>`;
+      this.svg = stage.querySelector("svg");
+    }
+    this.depth = depth;
+    this.paths = [...this.svg.querySelectorAll("path")];
+    this.layers = STATES[start].map(a => ({ vals: [...a], vels: new Array(a.length).fill(0) }));
+    Object.assign(this, { interval, k, c, onSwitch, active: start, elapsed: 0, scale: 1, sv: 0, paused: false, visible: true, settled: false });
+    this.tabs = dock ? [...dock.querySelectorAll(tabSel)] : [];
+
+    const pause = el => { el.addEventListener("mouseenter", () => this.paused = true); el.addEventListener("mouseleave", () => this.paused = false); };
+    pause(stage); if (dock) pause(dock);
+    stage.addEventListener("click", () => this.next());
+    this.tabs.forEach((t, i) => t.addEventListener("click", () => this.to(i)));
+    this.render();
+  }
+  to(i) {
+    this.active = i; this.elapsed = 0; this.sv = -1.35; this.settled = false;
+    this.tabs.forEach((t, j) => { t.classList.toggle("active", j === i); t.querySelector(".bar").style.transform = "scaleX(0)"; });
+    if (REDUCED) {
+      this.layers.forEach((l, li) => { l.vals = [...STATES[i][li]]; l.vels.fill(0); });
+      this.sv = 0; this.render(); this.settled = true;
+    }
+    this.onSwitch && this.onSwitch(i);
+  }
+  next() { this.to((this.active + 1) % STATES.length); }
+  render(blur = 0) {
+    const ds = this.layers.map((l, i) => i === 0 ? buildCompoundPath(l.vals) : buildSinglePath(l.vals));
+    this.paths.forEach((p, i) => p.setAttribute("d", ds[i % 4]));
+    this.svg.style.transform = `scale(${this.scale.toFixed(4)})`;
+    // CSS blur would flatten the 3D extrusion, so the hero skips it
+    if (!this.depth) this.svg.style.filter = blur > 0.03 ? `blur(${blur.toFixed(2)}px)` : "none";
+  }
+  tick(dt) {
+    if (!this.visible) return;
+    if (!this.paused && !REDUCED) {
+      this.elapsed += dt;
+      const t = this.tabs[this.active];
+      if (t) t.querySelector(".bar").style.transform = `scaleX(${Math.min(this.elapsed / this.interval, 1).toFixed(4)})`;
+      if (this.elapsed >= this.interval) this.next();
+    }
+    if (this.settled) return;
+
+    const target = STATES[this.active];
+    let speed = 0;
+    for (let i = 0; i < 4; i++) {
+      const l = this.layers[i], tg = target[i];
+      for (let j = 0; j < l.vals.length; j++) {
+        const [v, vel] = stepSpring(l.vals[j], tg[j], l.vels[j], this.k, this.c, dt);
+        l.vals[j] = v; l.vels[j] = vel; speed += Math.abs(vel);
+      }
+    }
+    [this.scale, this.sv] = stepSpring(this.scale, 1, this.sv, 210, 19, dt);
+
+    if (speed < 0.4 && Math.abs(this.scale - 1) < 0.0005 && Math.abs(this.sv) < 0.01) {
+      this.layers.forEach((l, i) => { l.vals = [...target[i]]; l.vels.fill(0); });
+      this.scale = 1; this.sv = 0; this.settled = true;
+      this.render(0); return;
+    }
+    this.render(Math.min(speed / 18000, 0.55));
+  }
+}
+
+/* ---------- Instances ---------- */
+const pListSpans = [...document.querySelectorAll("#pList span")];
+const hero = new Morph(document.getElementById("heroStage"), {
+  dock: document.getElementById("heroChips"), tabSel: ".chip", start: 1, depth: 10, interval: 2.8,
+  onSwitch(i) { pListSpans.forEach((sp, j) => sp.classList.toggle("on", j === i)); }
+});
+hero.to(1);
+const lab = new Morph(document.getElementById("labStage"), { dock: document.getElementById("labDock"), interval: 2.0 });
+const cta = new Morph(document.getElementById("ctaStage"), { interval: 2.0, start: 1 });
+const morphs = [hero, lab, cta];
+
+/* 5 s intro: the facet turns diamond -> shield -> triangle, then the page opens.
+   Skipped for reduced motion and for links that point at a section. */
+const introDone = new Promise(resolve => {
+  const el = document.getElementById("intro");
+  if (REDUCED || location.hash.length > 1) { el.remove(); resolve(); return; }
+  const word = document.getElementById("introWord"), skip = document.getElementById("introSkip");
+  const say = t => { word.innerHTML = `<span>${t}</span>`; };
+  const facet = new Morph(document.getElementById("introStage"), { interval: 60 });
+  morphs.push(facet);
+  const behind = [...document.body.children].filter(x => x !== el && !/^(SCRIPT|NOSCRIPT)$/.test(x.tagName));
+  behind.forEach(x => x.inert = true);
+  document.body.classList.add("intro-on");
+  say("Diamond pays holders");
+  const timers = [
+    setTimeout(() => { facet.to(1); say("Shield buys the dip"); }, 1300),
+    setTimeout(() => { facet.to(2); say("Triangle burns supply"); }, 2600),
+    setTimeout(() => { facet.to(0); say("Facet"); }, 3800),
+    setTimeout(finish, 4550) // plus the 0.45 s fade: 5 s
+  ];
+  let done = false;
+  function onKey(e) { if (e.key === "Escape") finish(); }
+  function finish() {
+    if (done) return;
+    done = true;
+    timers.forEach(clearTimeout);
+    document.removeEventListener("keydown", onKey);
+    behind.forEach(x => x.inert = false);
+    document.body.classList.remove("intro-on");
+    el.classList.add("out");
+    resolve();
+    setTimeout(() => { el.remove(); morphs.splice(morphs.indexOf(facet), 1); }, 500);
+  }
+  skip.addEventListener("click", finish);
+  document.addEventListener("keydown", onKey);
+});
+
+const vis = new IntersectionObserver(entries => entries.forEach(e => {
+  const m = morphs.find(m => m.svg.parentElement === e.target);
+  if (m) m.visible = e.isIntersecting;
+}), { rootMargin: "100px" });
+morphs.forEach(m => vis.observe(m.svg.parentElement));
+
+/* pointer parallax on the hero scene (spring-driven) */
+const worldEl = document.getElementById("world");
+const heroEl = document.getElementById("top");
+const par = { rx: -19, ry: -34, vx: 0, vy: 0, tx: -19, ty: -34 };
+heroEl.addEventListener("pointermove", e => {
+  const r = heroEl.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+  par.ty = -34 + nx * 12; par.tx = -19 - ny * 7;
+});
+heroEl.addEventListener("pointerleave", () => { par.tx = -19; par.ty = -34; });
+function tickParallax(dt) {
+  if (REDUCED || !hero.visible) return;
+  [par.rx, par.vx] = stepSpring(par.rx, par.tx, par.vx, 60, 14, dt);
+  [par.ry, par.vy] = stepSpring(par.ry, par.ty, par.vy, 60, 14, dt);
+  worldEl.style.setProperty("--rx", par.rx.toFixed(2) + "deg");
+  worldEl.style.setProperty("--ry", par.ry.toFixed(2) + "deg");
+}
+
+/* dotted world map for the glass panel */
+(function drawMap() {
+  const rows = [
+    "        ######      ###         #########           ",
+    "    ###########   ###      ####################     ",
+    "  ##############  ##    #########################   ",
+    "   ############        ########################## # ",
+    "    ##########         ####  #################      ",
+    "     #######          ######   ##############       ",
+    "      ######          #######   ######   ##         ",
+    "       ###            ########   ####     #  #      ",
+    "         ####          #######    ##      ###       ",
+    "          #####         #####              ##  #    ",
+    "          #######        ####                ###    ",
+    "           ######        ###               #####    ",
+    "            ####          ##              ######    ",
+    "            ###                             ##      ",
+    "            ##                                    # ",
+    "            #                                       "
+  ];
+  let dots = "";
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === "#") dots += `<circle cx="${x * 7.6 + 4}" cy="${y * 13 + 6}" r="2.1"/>`;
+  }));
+  document.getElementById("worldMap").innerHTML = `<g fill="rgba(255,255,255,0.5)">${dots}</g>`;
+})();
+
+let prevTime = performance.now();
+function loop(now) {
+  const dt = Math.min((now - prevTime) / 1000, 0.032);
+  prevTime = now;
+  morphs.forEach(m => m.tick(dt));
+  tickParallax(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* =========================================================
+   CUT LAB CONTROLS (fee calculator, same math as the keeper)
+   ========================================================= */
+const volRange = document.getElementById("volRange"), roundRange = document.getElementById("roundRange");
+const volOut = document.getElementById("volOut"), roundOut = document.getElementById("roundOut");
+const labResults = document.getElementById("labResults");
+const splitSegs = [...document.querySelectorAll("#splitBar i")];
+const presetBtns = [...document.querySelectorAll("#presets button")];
+const pct = bps => (bps / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "%";
+
+// log scale: 0..1000 on the slider is 1..10,000 SOL
+function volFromSlider(v) {
+  const x = Math.pow(10, (4 * v) / 1000);
+  if (x < 10) return Math.round(x * 10) / 10;
+  if (x < 1000) return Math.round(x);
+  return Math.round(x / 10) * 10;
+}
+const sliderFromVol = vol => Math.round((Math.log10(vol) / 4) * 1000);
+const fmtNum = n => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+function renderLab() {
+  const vol = volFromSlider(+volRange.value), rounds = +roundRange.value;
+  volOut.textContent = `${fmtNum(vol)} SOL`;
+  roundOut.textContent = rounds;
+  const m = FR.labMath(vol, rounds, RULE);
+  const row = (label, bps, v) => `<div><span>${label}&nbsp; ${pct(bps)}</span><b>= ${FR.formatSol(v)} SOL</b></div>`;
+  labResults.innerHTML =
+    row("Diamond pot", RULE.diamondBps, m.diamond) +
+    row("Shield reserve", RULE.shieldBps, m.shield) +
+    row("Triangle burn", RULE.triangleBps, m.triangle) +
+    row("Fee total", RULE.feeBps, m.fee);
+}
+function markSeg(i) { splitSegs.forEach((s, j) => s.style.opacity = j === i ? 1 : 0.28); }
+lab.onSwitch = markSeg;
+markSeg(lab.active);
+
+volRange.addEventListener("input", () => {
+  const v = volFromSlider(+volRange.value);
+  presetBtns.forEach(b => b.classList.toggle("on", +b.dataset.vol === v));
+  renderLab();
+});
+roundRange.addEventListener("input", renderLab);
+presetBtns.forEach(b => b.addEventListener("click", () => {
+  presetBtns.forEach(x => x.classList.toggle("on", x === b));
+  volRange.value = sliderFromVol(+b.dataset.vol);
+  renderLab();
+  lab.next();
+}));
+renderLab();
+
+/* =========================================================
+   CONTENT: the split + FAQ
+   ========================================================= */
+const check = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const tiers = {
+  tierA: ["Snapshot every 6 hours", "Shared by balance", "Paid in SOL, no claim needed", "Hold 0.1 SOL worth or more"],
+  tierB: ["Trigger: 30% under the 24h high", "Up to 20% of the reserve per buy", "At most one buy per hour", "Every buy is burned", "Memo names the coin"],
+  tierC: ["Buy and burn after every round", "Burn is one Solana transaction", "Linked on Solscan", "Supply only goes down", "Listed in the ledger"]
+};
+Object.entries(tiers).forEach(([id, items]) => {
+  document.getElementById(id).innerHTML = items.map(t => `<li>${check}${t}</li>`).join("");
+});
+
+const faqs = [
+  ["How is the fee split?", "Every trade on the curve pays 1%. 0.4% goes to the Diamond pot for holders, 0.3% fills the coin's Shield reserve and 0.3% goes to the Triangle burn. The creator gets 0% and so does Facet."],
+  ["When do holders get paid?", "At the end of every six-hour round, at 00:00, 06:00, 12:00 and 18:00 UTC. The Facet wallet takes a snapshot, shares the Diamond pot by balance and sends SOL straight to each wallet. You need 0.1 SOL worth of the coin or more at the snapshot. There is nothing to claim."],
+  ["What does the Shield do?", "When a coin trades 30% under its highest price of the last 24 hours, its reserve buys the coin and burns it. It spends up to 20% of the reserve per buy, and at most once an hour."],
+  ["How do I check what Facet did?", "Every payout, buy and burn is a Solana transaction from the Facet wallet with a memo naming the coin and the amount. The split is carried out by that wallet, not by a smart contract, so the ledger is how you check it. It lists every action with a link to Solscan."]
+];
+const faqList = document.getElementById("faqList");
+faqList.innerHTML = faqs.map(([q, a], i) => `
+  <div class="q reveal" style="--d:${i * 0.05}s">
+    <button aria-expanded="false">${q}<span class="plus"></span></button>
+    <div class="a"><div><p>${a}</p></div></div>
+  </div>`).join("");
+faqList.querySelectorAll(".q").forEach(q => {
+  q.querySelector("button").addEventListener("click", () => {
+    const open = q.classList.toggle("open");
+    q.querySelector("button").setAttribute("aria-expanded", open);
+  });
+});
+// footer "Rules" links open the matching answer
+document.querySelectorAll("a[data-faq]").forEach(a => a.addEventListener("click", () => {
+  const q = faqList.querySelectorAll(".q")[+a.dataset.faq];
+  if (q && !q.classList.contains("open")) q.querySelector("button").click();
+}));
+
+/* =========================================================
+   REVEAL + COUNTERS
+   ========================================================= */
+const revealIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
+}), { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+introDone.then(() => document.querySelectorAll(".reveal").forEach(el => revealIO.observe(el)));
+
+function countUp(el) {
+  const target = +el.dataset.count, dec = +(el.dataset.dec || 0);
+  if (REDUCED) { el.textContent = target.toFixed(dec); return; }
+  let x = 0, v = 0, prev = performance.now();
+  (function f(now) {
+    const dt = Math.min((now - prev) / 1000, 0.032); prev = now;
+    [x, v] = stepSpring(x, 1, v, 60, 15, dt);
+    el.textContent = (Math.min(x, 1) * target).toFixed(dec);
+    if (Math.abs(1 - x) > 0.0005 || Math.abs(v) > 0.001) requestAnimationFrame(f);
+    else el.textContent = target.toFixed(dec);
+  })(prev);
+}
+const countIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { countUp(e.target); countIO.unobserve(e.target); }
+}), { threshold: 0.6 });
+document.querySelectorAll("[data-count]").forEach(el => countIO.observe(el));
+
+/* =========================================================
+   TERMINUS: ghost facet, spotlight
+   ========================================================= */
+document.getElementById("ghostPath").setAttribute("d", ICON_PATHS[2]);
+
+const term = document.getElementById("term");
+term.addEventListener("pointermove", e => {
+  const r = term.getBoundingClientRect();
+  term.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  term.style.setProperty("--my", `${e.clientY - r.top}px`);
+});
+
+/* =========================================================
+   TOASTS, LINKS, ADDRESSES
+   ========================================================= */
+const MSG = {
+  noWallet: "No Solana wallet found. Install Phantom, Solflare or Backpack.",
+  rejected: "Signature cancelled. Nothing was sent.",
+  rpc: "Couldn't reach Solana right now. Try again in a moment.",
+  launched: "Launched. Your coin is live on the curve.",
+  missing: "Add a name and a ticker first.",
+  image: "The image didn't upload. Nothing was sent. Try again.",
+  copied: "Copied."
+};
+const toastEl = document.getElementById("toast");
+let toastTimer = 0;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = a => a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "";
+const B58RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const isAddr = a => typeof a === "string" && B58RE.test(a);
+const httpsUrl = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
+const xUrl = v => !v ? "" : /^https:\/\//.test(v) ? httpsUrl(v) : `https://x.com/${String(v).replace(/^@/, "")}`;
+
+const CA = isAddr(CFG.contractAddress) ? CFG.contractAddress : "";
+const KEEPER = isAddr(CFG.keeperWallet) ? CFG.keeperWallet : "";
+const PLATFORM = isAddr(CFG.platformConfig) ? CFG.platformConfig : "";
+const LINKS = {
+  keeperSolscan: KEEPER && `https://solscan.io/account/${KEEPER}`,
+  contractSolscan: CA && `https://solscan.io/token/${CA}`,
+  dexscreener: CA && `https://dexscreener.com/solana/${CA}`,
+  launchlab: CA ? `https://raydium.io/launchpad/token/?mint=${CA}` : "https://raydium.io/launchpad/",
+  x: xUrl(CFG.x),
+  repo: httpsUrl(CFG.repo)
+};
+document.querySelectorAll("a[data-link]").forEach(a => {
+  const href = LINKS[a.dataset.link];
+  if (href) a.href = href; else a.hidden = true;
+});
+// a column with no visible link is hidden as a whole
+document.querySelectorAll(".term-links > div:not(.term-manifesto)").forEach(col => {
+  if (![...col.querySelectorAll("nav a")].some(a => !a.hidden)) col.hidden = true;
+});
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  toast(MSG.copied);
+}
+document.querySelectorAll("[data-addr]").forEach(row => {
+  const v = { keeperWallet: KEEPER, contractAddress: CA }[row.dataset.addr];
+  if (!v) return;
+  row.hidden = false;
+  row.querySelector("span").textContent = short(v);
+  row.querySelector("span").title = v;
+  row.querySelector("button").setAttribute("aria-label", `Copy ${row.firstChild.textContent.trim()} address`);
+  row.querySelector("button").addEventListener("click", () => copyText(v));
+});
+
+/* =========================================================
+   READS: Solana RPC, DexScreener, Raydium, GeckoTerminal
+   keyless, cached for 20 s, backed off on rate limits
+   ========================================================= */
+const LAUNCHLAB = "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj";
+const POOL_SIZE = 429, POOL_PLATFORM_OFFSET = 173;
+const TTL = 20000;
+const memCache = new Map();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function cached(key, ttl, fn) {
+  const hit = memCache.get(key);
+  if (hit && Date.now() - hit.t < ttl) return hit.v;
+  try {
+    const v = await fn();
+    memCache.set(key, { t: Date.now(), v });
+    return v;
+  } catch (e) {
+    if (hit) return hit.v; // the last good result beats an error
+    throw e;
+  }
+}
+async function fetchJSON(url, opts = {}, timeout = 12000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const res = await fetch(url, Object.assign({ signal: ctl.signal }, opts));
+    if (res.status === 429 || res.status >= 500) { const e = new Error(`HTTP ${res.status}`); e.retry = true; throw e; }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+async function withBackoff(fn, tries = 4) {
+  let wait = 700;
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      const transient = e.retry || e.name === "AbortError" || e instanceof TypeError;
+      if (!transient || i >= tries - 1) throw e;
+      await sleep(wait + Math.random() * 300); wait *= 2;
+    }
+  }
+}
+// The first RPC that accepts browser requests wins and is kept for the visit.
+const RPCS = [CFG.rpc].concat(CFG.rpcFallback || []).filter(u => httpsUrl(u));
+let rpcIdx = 0;
+const activeRpc = () => RPCS[Math.min(rpcIdx, RPCS.length - 1)];
+async function rpcOnce(method, params) {
+  for (;;) {
+    const url = activeRpc();
+    let j;
+    try {
+      j = await fetchJSON(url, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+    } catch (e) {
+      // refused outright (403, CORS, offline): move to the next RPC if there is one
+      if (!e.retry && rpcIdx < RPCS.length - 1) { rpcIdx++; continue; }
+      throw e;
+    }
+    if (j.error) {
+      const e = new Error(j.error.message || "RPC error");
+      e.code = j.error.code;
+      e.retry = j.error.code === 429 || /rate|too many/i.test(e.message);
+      if (j.error.code === 403 && rpcIdx < RPCS.length - 1) { rpcIdx++; continue; }
+      throw e;
+    }
+    return j.result;
+  }
+}
+function rpc(method, params, ttl = TTL) {
+  return cached(`rpc:${method}:${JSON.stringify(params)}`, ttl, () => withBackoff(() => rpcOnce(method, params)));
+}
+const getJSON = (url, ttl = TTL) => cached(`get:${url}`, ttl, () => withBackoff(() => fetchJSON(url)));
+
+/* base58 + little-endian readers for raw account data */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58(bytes) {
+  let n = 0n;
+  for (const b of bytes) n = n * 256n + BigInt(b);
+  let s = "";
+  while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
+  for (const b of bytes) { if (b === 0) s = "1" + s; else break; }
+  return s;
+}
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const u64 = (dv, o) => dv.getBigUint64(o, true);
+
+// LaunchLab pool account (layout from the Raydium SDK, 429 bytes)
+function decodePool(id, data) {
+  const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const pk = o => b58(data.subarray(o, o + 32));
+  const p = {
+    id, status: data[17], decA: data[18], decB: data[19],
+    supply: u64(dv, 21), virtualA: u64(dv, 37), virtualB: u64(dv, 45), realA: u64(dv, 53), realB: u64(dv, 61),
+    platformFee: u64(dv, 85), configId: pk(141), platformId: pk(173), mint: pk(205), mintB: pk(237),
+    vaultA: pk(269), vaultB: pk(301), creator: pk(333)
+  };
+  // constant-product curve price, SOL per whole token
+  const a = Number(p.virtualA - p.realA) / 10 ** p.decA, b = Number(p.virtualB + p.realB) / 10 ** p.decB;
+  p.price = a > 0 ? b / a : 0;
+  return p;
+}
+
+// The platform's coins: straight from the LaunchLab program when the RPC allows the scan,
+// otherwise Raydium's list for the platform. Either way every pool is read and checked on chain.
+async function platformPools() {
+  if (!PLATFORM) return [];
+  if (CFG.rpcCanScan) try {
+    const res = await rpc("getProgramAccounts", [LAUNCHLAB, {
+      encoding: "base64", commitment: "confirmed",
+      filters: [{ dataSize: POOL_SIZE }, { memcmp: { offset: POOL_PLATFORM_OFFSET, bytes: PLATFORM } }]
+    }]);
+    return res.map(a => decodePool(a.pubkey, fromB64(a.account.data[0]))).filter(p => p.platformId === PLATFORM);
+  } catch { /* scan refused: use the list */ }
+  const ids = [];
+  let next = "";
+  for (let page = 0; page < 5; page++) {
+    const j = await getJSON(`https://launch-mint-v1.raydium.io/get/list?sort=new&size=100&mintType=default&includeNsfw=true&platformId=${PLATFORM}${next ? "&nextPageId=" + next : ""}`, 60000);
+    const rows = (j && j.data && j.data.rows) || [];
+    for (const r of rows) if (isAddr(r.poolId)) ids.push(r.poolId);
+    next = j && j.data && j.data.nextPageId;
+    if (!next || !rows.length) break;
+  }
+  const out = [];
+  for (let i = 0; i < ids.length; i += 100) out.push(...await poolsById(ids.slice(i, i + 100)));
+  return out.filter(p => p.platformId === PLATFORM);
+}
+
+async function poolsById(ids) {
+  if (!ids.length) return [];
+  const res = await rpc("getMultipleAccounts", [ids, { encoding: "base64", commitment: "confirmed" }]);
+  return res.value.map((v, i) => v && v.owner === LAUNCHLAB ? decodePool(ids[i], fromB64(v.data[0])) : null).filter(Boolean);
+}
+
+async function mintAuthorities(mints) {
+  const out = {};
+  for (let i = 0; i < mints.length; i += 100) {
+    const chunk = mints.slice(i, i + 100);
+    const res = await rpc("getMultipleAccounts", [chunk, { encoding: "jsonParsed", commitment: "confirmed" }]);
+    res.value.forEach((v, j) => {
+      const info = v && v.data && v.data.parsed && v.data.parsed.info;
+      if (info) out[chunk[j]] = { mint: info.mintAuthority, freeze: info.freezeAuthority, decimals: info.decimals };
+    });
+  }
+  return out;
+}
+
+// 24h high from 15-minute candles: Raydium LaunchLab while on the curve, GeckoTerminal after migration
+async function high24h(coin) {
+  const since = Date.now() / 1000 - 86400;
+  try {
+    if (coin.poolId && (!coin.pool || coin.pool.status === 0)) {
+      const j = await getJSON(`https://launch-history-v1.raydium.io/kline?poolId=${coin.poolId}&interval=15m&limit=96`, 60000);
+      const rows = (j && j.data && j.data.rows) || [];
+      const recent = rows.filter(r => r.t >= since).map(r => +r.h).filter(h => h > 0);
+      if (recent.length) return Math.max(...recent);
+      if (rows.length) return +rows[0].c; // no trades in 24h: the high is the last price
+    }
+    if (coin.pairAddress) {
+      const j = await getJSON(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${coin.pairAddress}/ohlcv/minute?aggregate=15&limit=96&currency=token`, 60000);
+      const list = (j && j.data && j.data.attributes && j.data.attributes.ohlcv_list) || [];
+      const recent = list.filter(r => r[0] >= since).map(r => +r[2]).filter(h => h > 0);
+      if (recent.length) return Math.max(...recent);
+    }
+  } catch { /* no candles: no distance shown */ }
+  return null;
+}
+
+/* =========================================================
+   LEDGER: memos from the Facet wallet, verified on chain
+   ========================================================= */
+const TX_CACHE = "facet:tx:v1:";
+function cacheGet(sig) { try { const v = localStorage.getItem(TX_CACHE + sig); return v ? JSON.parse(v) : null; } catch { return null; } }
+function cacheSet(sig, v) { try { localStorage.setItem(TX_CACHE + sig, JSON.stringify(v)); } catch { /* storage full or blocked */ } }
+
+const parseTx = (sig, tx) => FR.parseLedgerTx(sig, tx, KEEPER);
+
+async function readLedger() {
+  if (!KEEPER) return [];
+  const bySig = new Map();
+  // optional local file written by the keeper; chain is still the source of truth
+  if (CFG.ledgerCache && !/^(https?:)?\/\//.test(CFG.ledgerCache) && !CFG.ledgerCache.startsWith("/")) try {
+    const j = await getJSON(CFG.ledgerCache);
+    if (j && Array.isArray(j.actions)) for (const a of j.actions) if (a && a.sig) bySig.set(a.sig, null);
+  } catch { /* no ledger.json: read everything from chain */ }
+
+  const sigs = [];
+  let before;
+  for (let page = 0; page < 5; page++) {
+    const opts = { limit: 1000, commitment: "finalized" };
+    if (before) opts.before = before;
+    const res = await rpc("getSignaturesForAddress", [KEEPER, opts]);
+    sigs.push(...res);
+    if (res.length < 1000) break;
+    before = res[res.length - 1].signature;
+  }
+  const wanted = sigs.filter(s => !s.err && typeof s.memo === "string" && s.memo.includes("facet:")).map(s => s.signature);
+  for (const s of bySig.keys()) if (!wanted.includes(s)) wanted.push(s);
+
+  const actions = [];
+  const todo = [];
+  for (const sig of wanted) { const c = cacheGet(sig); if (c) actions.push(...c); else todo.push(sig); }
+  const queue = todo.slice(0, 400);
+  async function worker() {
+    while (queue.length) {
+      const sig = queue.shift();
+      const tx = await rpc("getTransaction", [sig, { encoding: "jsonParsed", commitment: "finalized", maxSupportedTransactionVersion: 1 }], 3600e3);
+      if (!tx) continue;
+      const acts = parseTx(sig, tx);
+      cacheSet(sig, acts);
+      actions.push(...acts);
+    }
+  }
+  await Promise.all([worker(), worker()]);
+  return actions;
+}
+
+/* =========================================================
+   ROUND CLOCK + COIN BAND + LEDGER VIEW
+   ========================================================= */
+const regionGrid = document.getElementById("regionGrid");
+// slots without a coin show the rule itself, read from the config (never made-up market data)
+const share = bps => `${bps / 100}%`;
+const FACTS = [
+  { code: "Diamond", value: share(RULE.diamondBps), note: `To holders every ${RULE.roundHours}h`, bar: RULE.diamondBps / RULE.feeBps },
+  { code: "Shield", value: share(RULE.shieldBps), note: "Reserve for the dips", bar: RULE.shieldBps / RULE.feeBps },
+  { code: "Triangle", value: share(RULE.triangleBps), note: "Buys and burns", bar: RULE.triangleBps / RULE.feeBps },
+  { code: "Trigger", value: `-${RULE.shieldTriggerPct}%`, note: "Under the 24h high", bar: 0 },
+  { code: "Supply", value: `${RULE.supply / 1e9}B`, note: "Fixed for every coin", bar: 0 },
+  { code: "Snapshot", value: "", note: "Next one, UTC", bar: 0, clock: true }
+];
+regionGrid.innerHTML = Array.from({ length: 6 }, () => `
+  <div class="region">
+    <span class="rcode"></span>
+    <span class="time"></span>
+    <span class="lat"></span>
+    <span class="lat-bar"><i style="transform:scaleX(0)"></i></span>
+  </div>`).join("");
+const regionEls = [...regionGrid.children];
+function showFact(el, fact) {
+  const now = Date.now(), next = FR.nextBoundary(now, RULE);
+  el.querySelector(".rcode").textContent = fact.code;
+  el.querySelector(".time").textContent = fact.clock ? new Date(next).toISOString().slice(11, 16) : fact.value;
+  el.querySelector(".lat").textContent = fact.note;
+  // the snapshot bar is the share of the current round already gone
+  const bar = fact.clock ? 1 - (next - now) / (RULE.roundHours * 3600e3) : fact.bar;
+  el.querySelector(".lat-bar i").style.transform = `scaleX(${bar.toFixed(3)})`;
+  el.toggleAttribute("data-clock", !!fact.clock);
+  el.removeAttribute("title");
+}
+regionEls.forEach((el, i) => showFact(el, FACTS[i]));
+const bandRound = document.getElementById("bandRound");
+const regionStamp = document.getElementById("regionStamp");
+const bandPulse = document.getElementById("bandPulse");
+const ledgerRows = document.getElementById("ledgerRows");
+const ledgerTotals = document.getElementById("ledgerTotals");
+const ledgerEmpty = document.getElementById("ledgerEmpty");
+const hasSources = !!(PLATFORM || KEEPER || (CFG.coins || []).some(isAddr));
+regionStamp.textContent = hasSources ? "" : "No coins yet · first launch appears here";
+
+const state = { coins: new Map(), ledger: [], ledgerShown: false };
+
+function tickClock() {
+  const now = Date.now();
+  const n = FR.roundAt(now, CFG.startedAt, RULE);
+  const left = FR.formatCountdown(FR.msUntilClose(now, RULE));
+  bandRound.textContent = `Round ${n} · closes in ${left}`;
+  const clockCell = regionGrid.querySelector("[data-clock]");
+  if (clockCell) showFact(clockCell, FACTS[5]);
+  if (!state.ledgerShown) ledgerEmpty.textContent = `Round ${n} closes in ${left}. The first payout lands here.`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+function fmtPrice(p) {
+  if (!(p > 0)) return "—";
+  if (p >= 1) return p.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  const s = p.toFixed(20).split(".")[1];
+  const zeros = s.match(/^0*/)[0].length;
+  const digits = s.slice(zeros, zeros + 4).replace(/0+$/, "") || "0";
+  if (zeros < 4) return "0." + "0".repeat(zeros) + digits;
+  const sub = String(zeros).split("").map(d => "₀₁₂₃₄₅₆₇₈₉"[d]).join("");
+  return `0.0${sub}${digits}`;
+}
+const authText = a => !a ? "" : `Mint authority: ${a.mint ? a.mint : "none"} · Freeze authority: ${a.freeze ? a.freeze : "none"}`;
+const tickerOf = mint => { const c = state.coins.get(mint); return (c && c.symbol) || short(mint); };
+
+function renderBand() {
+  const list = [...state.coins.values()]
+    .filter(c => c.price > 0)
+    .sort((a, b) => (b.raised || 0) - (a.raised || 0));
+  regionEls.forEach((el, i) => {
+    const c = list[i];
+    const code = el.querySelector(".rcode"), time = el.querySelector(".time"), lat = el.querySelector(".lat"), bar = el.querySelector(".lat-bar i");
+    if (!c) { showFact(el, FACTS[i]); return; }
+    el.removeAttribute("data-clock");
+    code.textContent = `${c.symbol || short(c.mint)} · SOL`;
+    time.textContent = fmtPrice(c.price);
+    const high = c.high ? Math.max(c.high, c.price) : null;
+    const p = high ? FR.pctFromHigh(c.price, high) : null;
+    lat.textContent = p === null ? "—" : `${p > -0.05 ? "0" : p.toFixed(1)}% from 24h high`;
+    bar.style.transform = `scaleX(${high ? FR.distanceToTrigger(c.price, high, RULE).toFixed(3) : 0})`;
+    el.title = [c.mint, authText(c.auth)].filter(Boolean).join("\n");
+  });
+  const n = list.length;
+  if (hasSources) regionStamp.textContent = n ? `${n} ${n === 1 ? "coin" : "coins"} · read from Solana` : "No coins yet · first launch appears here";
+}
+
+function renderLedger() {
+  const L = FR.buildLedger(state.ledger, CFG.startedAt, RULE);
+  if (!L.rows.length) {
+    state.ledgerShown = false; ledgerRows.innerHTML = ""; ledgerTotals.hidden = true; ledgerEmpty.hidden = false; tickClock(); return;
+  }
+  state.ledgerShown = true; ledgerEmpty.hidden = true;
+  const utc = ms => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const dash = "—";
+  ledgerRows.innerHTML = L.rows.map(r => {
+    const main = r.sigs.find(s => s.kind === "burn") || r.sigs.find(s => s.kind === "shield") || r.sigs[0];
+    const more = r.sigs.length > 1 ? ` title="${r.sigs.length} transactions"` : "";
+    return `<tr>
+      <td>Round ${r.round}</td>
+      <td>${utc(r.closesAt)}</td>
+      <td>${r.diamond > 0n ? `${FR.formatSol(r.diamond)} SOL to ${r.wallets} wallets` : dash}</td>
+      <td>${r.shield > 0n ? `${FR.formatSol(r.shield)} SOL` : dash}</td>
+      <td>${r.burnedRaw > 0n ? `${FR.formatTokens(r.burnedRaw, r.decimals)} ${esc(tickerOf(r.coin))}` : dash}</td>
+      <td><a href="https://solscan.io/tx/${main.sig}" target="_blank" rel="noopener"${more}>Solscan ↗</a></td>
+    </tr>`;
+  }).join("");
+  ledgerTotals.hidden = false;
+  ledgerTotals.innerHTML = `<tr><td>Total</td><td>${dash}</td><td>${FR.formatSol(L.totals.diamond)} SOL to holders</td><td>${FR.formatSol(L.totals.shield)} SOL</td><td>${FR.formatTokens(L.totals.burnedRaw, 6)} burned</td><td></td></tr>`;
+}
+
+let rpcWarned = false;
+async function refresh() {
+  let failed = false;
+  // ledger first: its memos also name coins
+  try {
+    state.ledger = await readLedger();
+    renderLedger();
+  } catch { failed = true; }
+
+  const mints = new Set((CFG.coins || []).filter(isAddr));
+  for (const a of state.ledger) if (isAddr(a.coin)) mints.add(a.coin);
+  let pools = [];
+  try { pools = await platformPools(); } catch { failed = true; }
+  for (const p of pools) mints.add(p.mint);
+
+  const list = [...mints];
+  if (list.length) {
+    const ids = list.join(",");
+    const [ray, dex, auth] = await Promise.all([
+      getJSON(`https://launch-mint-v1.raydium.io/get/by/mints?ids=${ids}`).catch(() => null),
+      getJSON(`https://api.dexscreener.com/latest/dex/tokens/${list.slice(0, 30).join(",")}`).catch(() => null),
+      mintAuthorities(list).catch(() => { failed = true; return {}; })
+    ]);
+    const rayRows = (ray && ray.data && ray.data.rows) || [];
+    const byMintPool = new Map(pools.map(p => [p.mint, p]));
+    const missingPools = rayRows.filter(r => !byMintPool.has(r.mint) && r.poolId).map(r => r.poolId);
+    try { for (const p of await poolsById(missingPools)) byMintPool.set(p.mint, p); } catch { failed = true; }
+
+    for (const mint of list) {
+      const r = rayRows.find(x => x.mint === mint);
+      const pairs = ((dex && dex.pairs) || []).filter(x => x.chainId === "solana" && x.baseToken && x.baseToken.address === mint && x.quoteToken && x.quoteToken.address === "So11111111111111111111111111111111111111112");
+      pairs.sort((a, b) => ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0));
+      const pair = pairs[0];
+      const pool = byMintPool.get(mint);
+      const coin = state.coins.get(mint) || { mint };
+      coin.pool = pool || null;
+      coin.poolId = (pool && pool.id) || (r && r.poolId) || coin.poolId;
+      coin.symbol = (r && r.symbol) || (pair && pair.baseToken.symbol) || coin.symbol;
+      coin.pairAddress = pair && pair.pairAddress;
+      // on the curve the pool account is the live price; after migration DexScreener's pair price
+      coin.price = pool && pool.status === 0 ? pool.price : pair ? +pair.priceNative : pool ? pool.price : 0;
+      coin.raised = pool ? Number(pool.realB) : (pair && pair.liquidity && pair.liquidity.usd) || 0;
+      coin.auth = auth[mint] || coin.auth;
+      coin.high = await high24h(coin);
+      state.coins.set(mint, coin);
+    }
+  }
+  renderBand();
+  if (state.ledgerShown) renderLedger(); // tickers may have arrived
+  if (!failed && (list.length || KEEPER || PLATFORM)) bandPulse.classList.remove("idle");
+  if (failed) { bandPulse.classList.add("idle"); if (!rpcWarned) { rpcWarned = true; toast(MSG.rpc); } }
+  else rpcWarned = false;
+}
+if (hasSources) { refresh(); setInterval(refresh, 60000); }
+
+/* =========================================================
+   WALLET: Wallet Standard first, injected providers as fallback
+   ========================================================= */
+const wallets = [];
+function addStd(...ws) {
+  for (const w of ws) {
+    if (!w || !w.features || !w.features["standard:connect"] || !w.features["solana:signTransaction"]) continue;
+    if (!(w.chains || []).some(c => String(c).startsWith("solana:"))) continue;
+    if (wallets.some(x => x.name === w.name)) continue;
+    wallets.push({ name: w.name, std: w });
+  }
+}
+window.addEventListener("wallet-standard:register-wallet", e => { try { e.detail({ register: addStd }); } catch { } });
+try { window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: { register: addStd } })); } catch { }
+function legacyWallets() {
+  const out = [];
+  const push = (name, p) => { if (p && p.signTransaction && !out.some(x => x.provider === p)) out.push({ name, provider: p }); };
+  push("Phantom", window.phantom && window.phantom.solana);
+  push("Solflare", window.solflare);
+  push("Backpack", window.backpack && (window.backpack.solana || window.backpack));
+  push("Wallet", window.solana);
+  return out;
+}
+function availableWallets() {
+  const all = wallets.slice();
+  for (const l of legacyWallets()) if (!all.some(w => w.name === l.name)) all.push(l);
+  const order = ["Phantom", "Solflare", "Backpack"];
+  return all.sort((a, b) => ((order.indexOf(a.name) + 1) || 9) - ((order.indexOf(b.name) + 1) || 9));
+}
+
+const session = { wallet: null, address: "", account: null };
+async function connect(w) {
+  if (w.std) {
+    const res = await w.std.features["standard:connect"].connect();
+    const acct = (res && res.accounts && res.accounts[0]) || w.std.accounts[0];
+    if (!acct) throw new Error("no account");
+    session.account = acct; session.address = acct.address;
+  } else {
+    const res = await w.provider.connect();
+    const pk = (res && res.publicKey) || w.provider.publicKey;
+    session.address = pk.toString();
+  }
+  session.wallet = w;
+}
+// sign one serialized transaction, return the signed bytes
+async function signBytes(bytes, L) {
+  const w = session.wallet;
+  if (w.std) {
+    const [out] = await w.std.features["solana:signTransaction"].signTransaction({ account: session.account, transaction: bytes, chain: "solana:mainnet" });
+    return out.signedTransaction;
+  }
+  const signed = await w.provider.signTransaction(L.VersionedTransaction.deserialize(bytes));
+  return signed.serialize();
+}
+const isRejection = e => e && (e.code === 4001 || /reject|cancel|denied|declined|closed/i.test(String(e.message || e)));
+
+/* =========================================================
+   LAUNCH
+   ========================================================= */
+const launchBtn = document.getElementById("launchBtn");
+const walletWho = document.getElementById("walletWho");
+const dlg = document.getElementById("launchDlg");
+const launchForm = document.getElementById("launchForm");
+const dlgSubmit = document.getElementById("dlgSubmit");
+const dlgLine = document.getElementById("dlgLine");
+const dlgFields = document.getElementById("dlgFields");
+const dlgDone = document.getElementById("dlgDone");
+const LINE = dlgLine.textContent;
+const f = id => document.getElementById(id);
+
+if (!PLATFORM) launchBtn.hidden = true;
+
+function setLabel(text) { launchBtn.querySelector(".label").innerHTML = `${text} <span class="arrow">→</span>`; }
+function showConnected() {
+  walletWho.hidden = false;
+  walletWho.textContent = `Connected · ${short(session.address)}`;
+  setLabel("Launch a coin");
+}
+function chooseWallet(list) {
+  return new Promise(resolve => {
+    walletWho.hidden = false;
+    walletWho.innerHTML = "";
+    list.forEach(w => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-ghost"; b.style.height = "36px"; b.style.margin = "0 6px 6px 0";
+      b.textContent = w.name;
+      b.addEventListener("click", () => resolve(w));
+      walletWho.appendChild(b);
+    });
+    walletWho.firstChild.focus();
+  });
+}
+
+launchBtn.addEventListener("click", async () => {
+  if (launchBtn.classList.contains("launched")) { resetDialog(); openDialog(); return; }
+  if (session.wallet) { openDialog(); return; }
+  const list = availableWallets();
+  if (!list.length) { toast(MSG.noWallet); return; }
+  const w = list.length === 1 ? list[0] : await chooseWallet(list);
+  try { await connect(w); showConnected(); cta.next(); openDialog(); }
+  catch (e) { walletWho.hidden = true; toast(isRejection(e) ? MSG.rejected : MSG.noWallet); }
+});
+
+let lastFocus = null;
+function openDialog() {
+  lastFocus = document.activeElement;
+  dlg.showModal();
+  (dlgFields.hidden ? dlg.querySelector("#dlgClose") : f("fName")).focus();
+}
+function closeDialog() { dlg.close(); }
+dlg.addEventListener("close", () => { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+f("dlgClose").addEventListener("click", closeDialog);
+dlg.addEventListener("click", e => { if (e.target === dlg) closeDialog(); }); // backdrop
+// keep Tab inside the dialog; Escape closes (native cancel, also handled here)
+dlg.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); closeDialog(); return; }
+  if (e.key !== "Tab") return;
+  const items = [...dlg.querySelectorAll("button, input, a[href]")].filter(x => !x.disabled && x.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+function resetDialog() {
+  launchForm.reset(); dlgFields.hidden = false; dlgDone.hidden = true;
+  dlgLine.textContent = LINE; dlgSubmit.disabled = false; dlgSubmit.textContent = "Sign and launch";
+}
+
+f("fTicker").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); });
+f("copyMeta").addEventListener("click", () => {
+  const meta = { name: f("fName").value.trim(), symbol: f("fTicker").value.trim(), description: "", image: httpsUrl(f("fImage").value.trim()) };
+  copyText(JSON.stringify(meta, null, 2));
+});
+
+function imageLoads(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const t = setTimeout(() => resolve(false), 12000);
+    img.onload = () => { clearTimeout(t); resolve(img.naturalWidth > 0); };
+    img.onerror = () => { clearTimeout(t); resolve(false); };
+    img.src = url;
+  });
+}
+
+// make sure the RPC handed to the launch code accepts browser requests
+async function workingRpc() { await rpc("getLatestBlockhash", [{ commitment: "confirmed" }], 0); return activeRpc(); }
+let launchMod = null;
+const loadLaunch = () => launchMod || (launchMod = import("./assets/launch.js").catch(e => { launchMod = null; throw e; }));
+// warm the module once the visitor reaches the launch section
+new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (PLATFORM) loadLaunch().catch(() => { }); } }).observe(term);
+
+launchForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = f("fName").value.trim(), symbol = f("fTicker").value.trim().toUpperCase();
+  if (!name || !symbol) { toast(MSG.missing); (name ? f("fTicker") : f("fName")).focus(); return; }
+  const image = httpsUrl(f("fImage").value.trim());
+  const uri = httpsUrl(f("fMeta").value.trim());
+  if (!uri) { f("fMeta").focus(); f("fMeta").setCustomValidity("https link"); f("fMeta").reportValidity(); f("fMeta").setCustomValidity(""); return; }
+  const buy = Math.max(0, +f("fBuy").value || 0);
+  const buyLamports = BigInt(Math.round(buy * 1e9));
+
+  dlgSubmit.disabled = true;
+  try {
+    // the image (from the field, or from the metadata when its host allows reading it) must load
+    let img = image;
+    if (!img) { try { const m = await fetchJSON(uri, {}, 8000); img = httpsUrl(m && m.image); } catch { } }
+    if (img && !(await imageLoads(img))) { toast(MSG.image); return; }
+    if (!img && !image) { toast(MSG.image); f("fImage").focus(); return; }
+
+    let L;
+    try { L = await loadLaunch(); } catch { toast(MSG.rpc); return; }
+    let built;
+    try {
+      built = await L.buildLaunch({ rpc: await workingRpc(), owner: session.address, name, symbol, uri, buyLamports: buyLamports.toString(), platformId: PLATFORM, configId: CFG.launchConfig });
+    } catch (err) { console.warn(err); toast(MSG.rpc); return; }
+    // the real cost from the simulation, shown before the wallet asks
+    const cost = FR.formatSol(BigInt(built.networkLamports), 4);
+    dlgLine.textContent = LINE.replace(/About [\d.]+ SOL/, `${cost} SOL`);
+
+    let signed;
+    try { signed = await signBytes(built.transaction, L); }
+    catch (err) { toast(isRejection(err) ? MSG.rejected : MSG.rpc); return; }
+
+    let sig;
+    try { sig = await L.sendAndFinalize({ rpc: activeRpc(), signed, lastValidBlockHeight: built.lastValidBlockHeight }); }
+    catch (err) { console.warn(err); toast(MSG.rpc); return; }
+
+    f("doneDex").href = `https://dexscreener.com/solana/${built.mint}`;
+    f("doneScan").href = `https://solscan.io/tx/${sig}`;
+    dlgFields.hidden = true; dlgDone.hidden = false;
+    f("doneDex").focus();
+    launchBtn.classList.add("launched");
+    toast(MSG.launched);
+    cta.next();
+    CFG.coins = (CFG.coins || []).concat(built.mint);
+    memCache.clear();
+    refresh();
+  } finally {
+    dlgSubmit.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "facet-launch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.5",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "rpc-websockets": "9.3.8"
+  }
+}
